@@ -1,0 +1,35 @@
+name: Refresh TPEx index
+on:
+  schedule:
+    - cron: '27 8 * * 1-5'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/tpex-index.yml'
+      - 'scripts/tpex_sync.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-tpex-index
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Refresh official index archive
+        run: python3 scripts/tpex_sync.py tpex.json
+      - name: Publish changed data
+        run: |
+          git add -- tpex.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh official TPEx index data'
+          git pull --rebase origin main
+          git push origin HEAD:main

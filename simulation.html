@@ -18,8 +18,8 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 <label>開始日期<input id="start" type="date"></label>
 <label>結束日期<input id="end" type="date"></label>
 <button class="primary" type="submit">查詢日 K</button></form>
-<div class="tools" role="group" aria-label="快速日期區間"><button type="button" data-months="1" aria-pressed="false">近 1 個月</button><button type="button" data-months="3" aria-pressed="false">近 3 個月</button><button type="button" data-months="6" aria-pressed="true">近 6 個月</button><button id="next-window" type="button" aria-describedby="next-range" title="開始日期減一天，結束日期加一天">NEXT</button></div>
-<p id="next-range" class="hint" role="status"></p>
+<div class="tools" role="group" aria-label="快速日期區間"><button type="button" data-months="1" aria-pressed="false">近 1 個月</button><button type="button" data-months="3" aria-pressed="false">近 3 個月</button><button type="button" data-months="6" aria-pressed="true">近 6 個月</button><button id="next-window" type="button" aria-describedby="next-range" title="揭開下一個交易日的日 K">NEXT</button></div>
+<p id="next-range" class="hint" role="status">回放：先查到想開始練習的那一天，再按 NEXT 逐根揭開後面的日 K。</p>
 <p class="hint">輸入上市股票或 ETF 代號（如 2317、0050）；不含上櫃、興櫃。</p><p id="msg" role="alert"></p><p id="feed" class="hint" role="status">正在讀取證交所資料…</p></section>
 <section aria-labelledby="symbol"><div class="topline"><div><h2 id="symbol"></h2><p id="period" class="sub" role="status"></p></div><div class="toggles" aria-label="均線"><button type="button" id="ma5" style="--ma:#ffd27f" aria-pressed="true">5 日線</button><button type="button" id="ma10" style="--ma:#76dcff" aria-pressed="true">10 日線</button><button type="button" id="ma20" style="--ma:#bca6ff" aria-pressed="true">20 日線</button><button type="button" id="ma60" style="--ma:#ff9e75" aria-pressed="false">60 日線</button><button type="button" id="ma120" style="--ma:#8ddeaa" aria-pressed="false">120 日線</button><button type="button" id="ma240" style="--ma:#f4a6dc" aria-pressed="false">240 日線</button></div></div>
 <div id="empty" hidden>這段日期沒有交易資料，請改選日期。</div>
@@ -272,7 +272,7 @@ async function query(range=selectedRange,dates=null){
   if(code==='TPEX'&&range===null&&a<TPEX_START){$('msg').textContent='櫃買指數本站自 2025/04/01 起提供，請調整開始日期。';return;}
   const provider=code==='TPEX'?'櫃買中心':'證交所';
   const spec={code,today,a,b,range,serial:++epoch,done:false};
-  $('next-range').textContent=dates?'開始 '+a.replaceAll('-','/')+'（−1 天）｜結束 '+b.replaceAll('-','/')+'（+1 天）':'';
+  $('next-range').textContent=dates?.replay?'已揭開 '+b.replaceAll('-','/')+' 的日 K。':REPLAY_HINT;
   selectedRange=range;edited=false;$('ticker').value=code;$('msg').textContent='';
   document.querySelectorAll('[data-months]').forEach(el=>el.setAttribute('aria-pressed',String(range!==null&&Number(el.dataset.months)===range)));
   paint(spec,'正在讀取'+provider+'資料…');
@@ -324,24 +324,49 @@ for(const key of ['start','end']){
   $(key).min=EARLIEST;
   if(key==='start')$(key).max=iso(Date.now()+28800000);
   $(key).addEventListener('input',()=>{
-    edited=true;selectedRange=null;$('next-range').textContent='';
+    edited=true;selectedRange=null;$('next-range').textContent=REPLAY_HINT;
     document.querySelectorAll('[data-months]').forEach(el=>el.setAttribute('aria-pressed','false'));
   });
 }
 document.querySelectorAll('[data-months]').forEach(el=>el.addEventListener('click',()=>query(Number(el.dataset.months))));
-function extendWindow(a,b){
-  if(!validDate(a)||!validDate(b)||a>b)return null;
-  const start=iso(Date.parse(a)-86400000),end=iso(Date.parse(b)+86400000);
-  return validDate(start)&&validDate(end)?{start,end}:null;
+const REPLAY_HINT='回放：先查到想開始練習的那一天，再按 NEXT 逐根揭開後面的日 K。';
+function findNextBar(rows,after,through){
+  return rows.find(r=>r.d>after&&r.d<=through);
 }
-$('next-window').addEventListener('click',()=>{
-  const next=extendWindow($('start').value,$('end').value);
-  if(!next){$('msg').textContent='請先選擇有效的開始日期和結束日期。';return;}
-  if(next.start<EARLIEST){$('msg').textContent='已到最早可查日期，無法再往前延長。';return;}
-  if(monthKeys(next.start,next.end).length>ARCHIVE_MAX_MONTHS){$('msg').textContent='區間已達 24 個月查詢上限。';return;}
-  if(!validCode(codeValue($('ticker').value))){$('msg').textContent='請先輸入有效的股票代號，再按 NEXT。';return;}
-  $('start').value=next.start;$('end').value=next.end;
-  query(null,next);
+async function nextBar(code,after,through,serial){
+  for(let m=after.slice(0,7);m<=through.slice(0,7);m=stepMonth(m,1)){
+    if(serial!==epoch)return null;
+    const rows=(archive.get(code)||[]).filter(r=>r.d.slice(0,7)===m);
+    const known=findNextBar(rows,after,through);
+    if(known)return known;
+    // Do not jump over a month we could not verify.
+    const fetched=await fetchMonth(code,m,through,serial);
+    if(fetched===null||serial!==epoch)return null;
+    const found=findNextBar(fetched,after,through);
+    if(found)return found;
+  }
+  return null;
+}
+$('next-window').addEventListener('click',async()=>{
+  const code=codeValue($('ticker').value),a=$('start').value,b=$('end').value,today=cutoff(),button=$('next-window');
+  const msg=$('msg'),status=$('next-range');
+  msg.textContent='';
+  if(!validCode(code)||!validDate(a)||!validDate(b)||a>b||a<EARLIEST){
+    msg.textContent='請先輸入上市股票代號與有效日期，再按 NEXT。';return;
+  }
+  if(b>=today){status.textContent='目前沒有下一根已公布的日 K。要回放，請將結束日期設在較早的交易日。';return;}
+  const serial=++epoch;
+  button.disabled=true;status.textContent='正在找下一個交易日…';
+  try{
+    const bar=await nextBar(code,b,today,serial);
+    if(serial!==epoch||$('start').value!==a||$('end').value!==b||codeValue($('ticker').value)!==code)return;
+    if(!bar){status.textContent='目前沒有下一根已公布的日 K。';return;}
+    if(monthKeys(a,bar.d).length>ARCHIVE_MAX_MONTHS){msg.textContent='回放已超過 24 個月，請把開始日期往後調。';status.textContent=REPLAY_HINT;return;}
+    $('end').value=bar.d;
+    query(null,{start:a,end:bar.d,replay:true});
+  }catch{
+    if(serial===epoch){status.textContent='';msg.textContent='暫時無法從證交所確認下一根日 K，日期未變更。';}
+  }finally{button.disabled=false;}
 });
 async function loadArchive(){
   // If the bundled snapshot is unavailable, continue with the official endpoint.

@@ -11,49 +11,71 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 </style></head>
 <body><main><header><div class="eyebrow">TAIWAN STOCK LAB <span class="tag">證交所盤後資料</span></div><h1>台股日 K 線研究室</h1><p>輸入股票代號、選擇日期，查看每日價格、均線與成交量。</p></header>
 <section aria-label="查詢條件"><form id="query" novalidate>
-<label class="ticker">股票代號<input id="ticker" type="text" maxlength="10" value="2330" autocomplete="off" autocapitalize="characters" placeholder="例如 2330、0050"></label>
+<label class="ticker">股票代號<input id="ticker" type="text" maxlength="12" value="2330" autocomplete="off" autocapitalize="characters" placeholder="例如 2317、0050、TAIEX"></label>
 <label>開始日期<input id="start" type="date"></label>
 <label>結束日期<input id="end" type="date"></label>
 <button class="primary" type="submit">查詢日 K</button></form>
-<div class="tools" aria-label="快速日期區間"><button type="button" data-months="1" aria-pressed="false">近 1 個月</button><button type="button" data-months="3" aria-pressed="false">近 3 個月</button><button type="button" data-months="6" aria-pressed="true">近 6 個月</button><button type="button" data-months="0" aria-pressed="false">全部資料</button></div>
-<p class="hint">目前提供 2330 台積電、0050 元大台灣50。</p><p id="msg" role="alert"></p><p id="feed" class="hint" role="status">正在讀取證交所資料…</p></section>
+<div class="tools" aria-label="快速日期區間"><button type="button" data-months="1" aria-pressed="false">近 1 個月</button><button type="button" data-months="3" aria-pressed="false">近 3 個月</button><button type="button" data-months="6" aria-pressed="true">近 6 個月</button><button type="button" data-months="0" aria-pressed="false">全部已載入</button></div>
+<p class="hint">輸入上市股票或 ETF 代號（如 2317、0050）；大盤輸入 TAIEX。不含上櫃與興櫃。</p><p id="msg" role="alert"></p><p id="feed" class="hint" role="status">正在讀取證交所資料…</p></section>
 <section aria-labelledby="symbol"><div class="topline"><div><h2 id="symbol"></h2><p id="period" class="sub" role="status"></p></div><div class="toggles" aria-label="均線"><button type="button" id="ma5" style="--ma:#ffd27f" aria-pressed="true">5 日線</button><button type="button" id="ma10" style="--ma:#76dcff" aria-pressed="false">10 日線</button><button type="button" id="ma20" style="--ma:#bca6ff" aria-pressed="true">20 日線</button><button type="button" id="ma60" style="--ma:#ff9e75" aria-pressed="false">60 日線</button><button type="button" id="ma120" style="--ma:#8ddeaa" aria-pressed="false">120 日線</button><button type="button" id="ma240" style="--ma:#f4a6dc" aria-pressed="false">240 日線</button></div></div>
 <div id="empty" hidden>這段日期沒有交易資料，請改選日期。</div>
 <div id="plot" hidden><div id="cursor"></div><div class="details" aria-label="所選日期開高低收與成交量">
-<div class="metric"><span>開盤</span><b id="o"></b></div><div class="metric"><span>最高</span><b id="h"></b></div><div class="metric"><span>最低</span><b id="l"></b></div><div class="metric"><span>收盤</span><b id="c"></b></div><div class="metric"><span>成交股數</span><b id="v"></b></div></div>
-<svg id="chart" tabindex="0" role="group" aria-label="日 K 走勢圖。十字線顯示日期和價位。按左右方向鍵選取交易日。" aria-describedby="chartHint"></svg><p id="chartHint" class="hint">滑鼠移動或手指點按／橫拖，即可用十字線查看日期、價位和 K 棒明細。紅 K：收高於開；綠 K：收低於開。圖下方為成交股數。均線以最近 N 筆未還原收盤價計算，資料不足時不畫。</p></div></section>
-<footer>資料來源：<a href="https://www.twse.com.tw/zh/trading/historical/stock-day.html">臺灣證券交易所</a> · <a href="https://data.gov.tw/dataset/11549">盤後個股日成交資訊</a> · <a href="https://data.gov.tw/license">政府資料開放授權條款第 1 版</a><br>盤後資料，非即時報價。股價未做除權息或分割還原；圖表為整理後的資料。</footer></main>
+<div class="metric"><span>開盤</span><b id="o"></b></div><div class="metric"><span>最高</span><b id="h"></b></div><div class="metric"><span>最低</span><b id="l"></b></div><div class="metric"><span>收盤</span><b id="c"></b></div><div class="metric" id="volume-detail"><span>成交股數</span><b id="v"></b></div></div>
+<svg id="chart" tabindex="0" role="group" aria-label="日 K 走勢圖。十字線顯示日期和價位。按左右方向鍵選取交易日。" aria-describedby="chartHint"></svg><p id="chartHint" class="hint">滑鼠移動或手指點按／橫拖，即可用十字線查看日期、價位和 K 棒明細。紅 K：收高於開；綠 K：收低於開。個股圖下方為成交股數；加權指數使用點數，不顯示成交股數。均線以最近 N 筆未還原收盤價計算，資料不足時不畫。</p></div></section>
+<footer>資料來源：<a href="https://www.twse.com.tw/zh/trading/historical/stock-day.html">臺灣證券交易所</a> · <a href="https://data.gov.tw/dataset/11549">盤後個股日成交資訊</a> · <a href="https://data.gov.tw/dataset/11755">加權指數歷史資料</a> · <a href="https://data.gov.tw/license">政府資料開放授權條款第 1 版</a><br>盤後資料，非即時報價。股價未做除權息或分割還原；圖表為整理後的資料。</footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), iso=t=>new Date(t).toISOString().slice(0,10);
-const catalog=new Map([['2330','台積電'],['0050','元大台灣50']]);
-const ENDPOINT='https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY';
-const archive=new Map(), refreshes=new Map(), feedState=new Map();
-let selectedRange=6, chartCode=null;
-const ymd=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'});
-function taipeiToday(){
-  const v=Object.fromEntries(ymd.formatToParts().map(x=>[x.type,x.value]));return v.year+'-'+v.month+'-'+v.day;
+const catalog=new Map([['2330','台積電'],['0050','元大台灣50'],['TAIEX','發行量加權股價指數']]);
+const MA=[5,10,20,60,120,240], COLORS={"5":"#ffd27f","10":"#76dcff","20":"#bca6ff","60":"#ff9e75","120":"#8ddeaa","240":"#f4a6dc"};
+const STOCK='https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY';
+const INDEX='https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST';
+const EARLIEST='2017-05-01', ARCHIVE_MAX_MONTHS=24;
+const archive=new Map(), seedCoverage=new Map(), monthCache=new Map();
+let selectedRange=6,chartCode=null,epoch=0,edited=false,activeSpec=null,lastRequest=0;
+const taipei=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function cutoff(){
+  const v=Object.fromEntries(taipei.formatToParts().map(x=>[x.type,x.value]));
+  const today=v.year+'-'+v.month+'-'+v.day;
+  // The index report can show provisional values during the session.
+  return Number(v.hour+v.minute)<1430?iso(Date.parse(today)-86400000):today;
 }
-function decodeRow(r){
+function codeValue(raw){
+  const s=raw.trim().normalize('NFKC').toUpperCase();
+  return ['大盤','加權指數','台股加權指數','臺股加權指數','發行量加權股價指數'].includes(s)?'TAIEX':s;
+}
+function validCode(code){return code==='TAIEX'||/^\d[0-9A-Z]{3,7}$/.test(code);}
+function validDate(d){return typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&iso(d)===d;}
+function decodeRow(r,index=false){
   if(!Array.isArray(r)||r.length!==6)return null;
   const [d,o,h,l,c,v]=r;
-  if(typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Number.isFinite(Date.parse(d))||iso(d)!==d||![o,h,l,c,v].every(Number.isFinite)||l<=0||l>Math.min(o,c)||h<Math.max(o,c)||!Number.isSafeInteger(v)||v<0)return null;
+  if(!validDate(d)||![o,h,l,c].every(Number.isFinite)||l<=0||l>Math.min(o,c)||h<Math.max(o,c)||(index?v!==null:(!Number.isSafeInteger(v)||v<0)))return null;
   return {d,o,h,l,c,v};
 }
-function decodeMonth(payload,code,month,today){
-  const fields=['日期','開盤價','最高價','最低價','收盤價','成交股數'];
-  if(payload.stat!=='OK'||!String(payload.title).split(/\s+/).includes(code)||String(payload.date).slice(0,6)!==month||!Array.isArray(payload.fields)||!Array.isArray(payload.data))throw Error('invalid month');
+function decodeMonth(payload,code,m,today){
+  const index=code==='TAIEX', key=m.replace('-','');
+  if(payload.stat!=='OK'){
+    if(/沒有符合條件|查無|無符合條件|沒有資料/.test(String(payload.stat)))return {name:null,rows:[]};
+    throw Error('TWSE response not ready');
+  }
+  const title=String(payload.title??'');
+  const parts=title.match(/^\s*\d{2,3}\s*年\s*\d{1,2}\s*月\s+([0-9A-Z]+)\s*(.*?)\s*各日成交資訊\s*$/);
+  if((index?!title.includes('發行量加權股價指數'):(!parts||parts[1]!==code))||String(payload.date).slice(0,6)!==key||!Array.isArray(payload.fields)||!Array.isArray(payload.data))throw Error('invalid report identity');
+  const fields=index?['日期','開盤指數','最高指數','最低指數','收盤指數']:['日期','開盤價','最高價','最低價','收盤價','成交股數'];
   const ix=fields.map(x=>payload.fields.indexOf(x));
-  if(ix.some(i=>i<0))throw Error('missing fields');
-  const number=x=>/^-?\d+(?:\.\d+)?$/.test(x)?Number(x):NaN;
-  return payload.data.flatMap(row=>{
-    const [ymd,o,h,l,c,v]=ix.map(i=>String(row[i]).trim().replaceAll(',',''));
-    const m=/^(\d{2,3})\/(\d{2})\/(\d{2})$/.exec(ymd);
-    if(!m||[o,h,l,c].some(x=>x==='--'||x==='---'))return [];
-    const d=(Number(m[1])+1911)+'-'+m[2]+'-'+m[3];
-    if(d.slice(0,7).replace('-','')!==month||d>today)return [];
-    const item=decodeRow([d,...[o,h,l,c,v].map(number)]);return item?[item]:[];
+  if(ix.some(i=>i<0))throw Error('missing report fields');
+  const num=x=>/^\d+(?:\.\d+)?$/.test(x)?Number(x):NaN;
+  const rows=payload.data.flatMap(row=>{
+    if(!Array.isArray(row))return [];
+    const [raw,o,h,l,c,v]=ix.map(i=>String(row[i]).trim().replaceAll(',',''));
+    const x=/^(\d{2,4})\/(\d{2})\/(\d{2})$/.exec(raw);
+    if(!x)return [];
+    const d=(Number(x[1])+(x[1].length<4?1911:0))+'-'+x[2]+'-'+x[3];
+    if(d.slice(0,7)!==m||d>today)return [];
+    const item=decodeRow([d,...[o,h,l,c].map(num),index?null:num(v)],index);
+    return item?[item]:[];
   });
+  return {name:index?catalog.get('TAIEX'):(parts[2].trim()||code),rows};
 }
 function merge(rows,added){
   const m=new Map(rows.map(r=>[r.d,r]));
@@ -64,44 +86,39 @@ async function getJson(url){
   try{const r=await fetch(url,{signal:ac.signal,cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);return await r.json();}
   finally{clearTimeout(id);}
 }
-function setBounds(rows){
-  const min=rows[0].d,max=rows.at(-1).d;
-  for(const key of ['start','end']){const el=$(key);el.min=min;el.max=max;}
-  return {min,max};
+function stepMonth(m,offset){
+  const d=new Date(m+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+offset);return iso(d).slice(0,7);
 }
-function dateStatus(code,rows){
-  const status=feedState.get(code)||'正在查詢證交所…';
-  $('feed').textContent='最新交易日：'+rows.at(-1).d.replaceAll('-','/')+' ｜ '+status;
+function monthKeys(from,to){
+  const out=[];for(let m=to.slice(0,7);m>=from.slice(0,7);m=stepMonth(m,-1)){out.push(m);if(out.length>ARCHIVE_MAX_MONTHS+1)break;}
+  return out;
 }
-function refresh(code){
-  if(refreshes.has(code))return refreshes.get(code);
-  const task=(async()=>{
-    let rows=archive.get(code);
-    const today=taipeiToday(),end=today.slice(0,7),from=rows.at(-1).d.slice(0,7);
-    let newest=false;
-    // At most one request per missing month; immediately preserve the verified snapshot on failure.
-    for(let m=from, n=0;m<=end&&n<24;n++){
-      const next=new Date(m+'-01T00:00:00Z');next.setUTCMonth(next.getUTCMonth()+1);
-      const key=m.replace('-',''), q=new URLSearchParams({date:key+'01',stockNo:code,response:'json'});
-      const payload=await getJson(ENDPOINT+'?'+q);
-      if(payload.stat!=='OK'&&m===end&&/沒有|查無|無符合/.test(String(payload.stat))){newest=true;break;}
-      const entries=decodeMonth(payload,code,key,today);
-      if(!entries.length&&m!==end)throw Error('missing historical month');
-      rows=merge(rows,entries);archive.set(code,rows);
-      if(m===end)newest=true;
-      m=iso(next).slice(0,7);
-      if(m<=end)await new Promise(r=>setTimeout(r,350));
-    }
-    feedState.set(code,newest?'已查詢證交所盤後行情':'部分月份尚未更新');
-  })().catch(()=>{feedState.set(code,'暫時無法連線，顯示已存盤後資料');}).finally(()=>{
-    if(chartCode!==code)return;
-    const rows=archive.get(code);dateStatus(code,rows);
-    if($('ticker').value.trim()!==code||$('msg').textContent)return;
-    if(selectedRange!==null)applyRange(selectedRange,false);else {setBounds(rows);submit(null,false);}
-  });
-  refreshes.set(code,task);return task;
+async function fetchMonth(code,m,today,serial){
+  if(serial!==epoch)return null;
+  const key=code+'/'+m, past=m<today.slice(0,7), seed=seedCoverage.get(code);
+  if(past&&seed&&m>=seed[0]&&m<seed[1])return archive.get(code).filter(r=>r.d.slice(0,7)===m);
+  if(monthCache.has(key))return monthCache.get(key);
+  let payload=null;
+  if(past){
+    try{const c=JSON.parse(localStorage.getItem('twse:v2:'+key)||'null');if(c&&Date.now()-c.at<7*86400000)payload=c.body;}catch{}
+  }
+  if(!payload){
+    const wait=Math.max(0,lastRequest+500-Date.now());
+    if(wait)await new Promise(r=>setTimeout(r,wait));
+    if(serial!==epoch)return null;
+    lastRequest=Date.now();
+    const q=new URLSearchParams({date:m.replace('-','')+'01',response:'json'});
+    if(code!=='TAIEX')q.set('stockNo',code);
+    payload=await getJson((code==='TAIEX'?INDEX:STOCK)+'?'+q);
+  }
+  const result=decodeMonth(payload,code,m,today);
+  // Past archive can be reused. Current month is also reused until page reload.
+  if(past&&result.rows.length)try{localStorage.setItem('twse:v2:'+key,JSON.stringify({at:Date.now(),body:payload}));}catch{}
+  if(result.name)catalog.set(code,result.name);
+  monthCache.set(key,result.rows);
+  archive.set(code,merge(archive.get(code)||[],result.rows));
+  return result.rows;
 }
-const MA=[5,10,20,60,120,240], COLORS={"5":"#ffd27f","10":"#76dcff","20":"#bca6ff","60":"#ff9e75","120":"#8ddeaa","240":"#f4a6dc"};
 function dataset(source){
   const rows=source.map(r=>({...r})),prefix=[0];
   rows.forEach(r=>prefix.push(prefix[prefix.length-1]+r.c));
@@ -116,7 +133,7 @@ function sel(i,pointerY=null){
   active=Math.max(0,Math.min(view.length-1,i));
   const r=view[active];
   $('cursor').textContent=r.d.replaceAll('-','/')+' ｜ '+(active+1)+' / '+view.length+' 根';
-  for(const k of ['o','h','l','c','v']) $(k).textContent=k==='v'?integer.format(r[k]):fmt.format(r[k]);
+  for(const k of ['o','h','l','c','v']) $(k).textContent=k==='v'?(r.v===null?'—':integer.format(r.v)):fmt.format(r[k]);
   hoverY=pointerY;
   if(!$('crosshair')||!dims)return;
   const {left,right,top,priceEnd,W,H,x,y,price}=dims;
@@ -132,7 +149,8 @@ function sel(i,pointerY=null){
 }
 function draw(){
   if(!view.length)return;
-  const W=Math.max(200,chart.clientWidth),H=Math.max(255,chart.clientHeight),left=W<460?57:69,right=9,top=14,priceEnd=H-96,volTop=H-70,volEnd=H-26,step=(W-left-right)/view.length;
+  const isIndex=chartCode==='TAIEX';
+  const W=Math.max(200,chart.clientWidth),H=Math.max(255,chart.clientHeight),left=isIndex?75:W<460?57:69,right=9,top=14,priceEnd=H-(isIndex?34:96),volTop=H-70,volEnd=isIndex?priceEnd:H-26,step=(W-left-right)/view.length;
   const visible=view.flatMap(r=>[r.h,r.l,...MA.map(n=>prefs[n]?r['m'+n]:null).filter(x=>x!=null)]);
   let low=Math.min(...visible),hi=Math.max(...visible),pad=(hi-low)*.09||1;low-=pad;hi+=pad;
   const y=p=>top+(hi-p)/(hi-low)*(priceEnd-top),x=i=>left+(i+.5)*step,vmax=Math.max(1,...view.map(r=>r.v)),csize=Math.max(.35,Math.min(13,step*.66));
@@ -143,10 +161,10 @@ function draw(){
   let s='';
   chart.setAttribute('viewBox','0 0 '+W+' '+H);
   for(let i=0;i<=4;i++){const p=hi-(hi-low)*i/4,y0=y(p);s+=line(left,y0,W-right,y0,'#2a3950')+label(left-6,y0+4,fmt.format(p),{'text-anchor':'end'});}
-  s+=line(left,volTop-8,W-right,volTop-8,'#2a3950')+label(0,volTop+10,'量 / 股');
+  if(!isIndex)s+=line(left,volTop-8,W-right,volTop-8,'#2a3950')+label(0,volTop+10,'量 / 股');
   view.forEach((r,i)=>{
-    const cx=x(i),yy=Math.min(y(r.o),y(r.c)),tone=r.c>r.o?'#ff656f':r.c<r.o?'#4acf94':'#b8c6d7',height=r.v/vmax*(volEnd-volTop);
-    s+=line(cx,y(r.h),cx,y(r.l),tone)+add('rect',{x:cx-csize/2,y:yy,width:csize,height:Math.max(1,Math.abs(y(r.o)-y(r.c))),fill:tone})+add('rect',{x:cx-csize/2,y:volEnd-height,width:csize,height,fill:tone,opacity:.62});
+    const cx=x(i),yy=Math.min(y(r.o),y(r.c)),tone=r.c>r.o?'#ff656f':r.c<r.o?'#4acf94':'#b8c6d7',height=isIndex?0:r.v/vmax*(volEnd-volTop);
+    s+=line(cx,y(r.h),cx,y(r.l),tone)+add('rect',{x:cx-csize/2,y:yy,width:csize,height:Math.max(1,Math.abs(y(r.o)-y(r.c))),fill:tone})+(isIndex?'':add('rect',{x:cx-csize/2,y:volEnd-height,width:csize,height,fill:tone,opacity:.62}));
   });
   MA.forEach(n=>{
     if(!prefs[n])return;
@@ -170,60 +188,133 @@ function draw(){
   s+=add('g',{'pointer-events':'none','aria-hidden':'true'},overlay);
   chart.innerHTML=s;sel(active,hoverY);
 }
-function submit(range=null,update=true){
-  const code=$('ticker').value.trim(),name=catalog.get(code),rows=archive.get(code);
-  let error='';
-  if(!name)error='目前只支援 2330 台積電和 0050 元大台灣50。3293 屬於上櫃，未使用證交所資料。';
-  else if(!rows)error='目前沒有已驗證的行情，請重新整理頁面。';
-  if(error){$('msg').textContent=error;return;}
-  const {min,max}=setBounds(rows);
-  const a=$('start').value,b=$('end').value;
-  if(!a||!b)error='請填寫開始和結束日期。';
-  else if(a>b)error='開始日期不能晚於結束日期。';
-  else if(a<min||b>max)error='日期請選在 '+min+' 至 '+max+'。';
-  $('msg').textContent=error;if(error)return;
-  $('ticker').value=code;chartCode=code;selectedRange=range;
-  view=dataset(rows).filter(r=>r.d>=a&&r.d<=b);active=view.length-1;hoverY=null;
-  $('symbol').textContent=code+' '+name+' ｜ 日 K';
-  $('period').textContent=a.replaceAll('-','/')+' – '+b.replaceAll('-','/')+' ・ '+view.length+' 根';
-  $('empty').hidden=Boolean(view.length);$('plot').hidden=!view.length;
-  document.querySelectorAll('[data-months]').forEach(el=>el.setAttribute('aria-pressed',String(range!==null&&Number(el.dataset.months)===range)));
-  dateStatus(code,rows);draw();if(update)refresh(code);
-}
-$('query').addEventListener('submit',e=>{
-  e.preventDefault();
-  if($('ticker').value.trim()!==chartCode&&selectedRange!==null)applyRange(selectedRange);
-  else submit();
-});
 function monthsBefore(isoDay,months){
   const d=new Date(isoDay), day=d.getUTCDate();
   d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth()-months);
   const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();
   d.setUTCDate(Math.min(day,last)); return iso(d);
 }
-function applyRange(months,update=true){
-  const rows=archive.get($('ticker').value.trim());
-  if(!rows){submit(months,update);return;}
-  const {min,max}=setBounds(rows);
-  const start=months?monthsBefore(max,months):min;
-  $('start').value=start<min?min:start;$('end').value=max;submit(months,update);
+function filterRange(spec){
+  const rows=archive.get(spec.code)||[];
+  const latest=rows.filter(r=>r.d<=spec.today).at(-1)?.d;
+  if(spec.range===null)return {a:spec.a,b:spec.b};
+  const b=latest??spec.today;
+  const a=spec.range?monthsBefore(b,spec.range):rows[0]?.d??monthsBefore(b,6);
+  return {a:a<EARLIEST?EARLIEST:a,b};
 }
-for(const key of ['start','end'])$(key).addEventListener('input',()=>{selectedRange=null;});
+function paint(spec,status,updateFields=true){
+  if(spec.serial!==epoch)return;
+  const rows=archive.get(spec.code)||[], bounded=rows.filter(r=>r.d<=spec.today);
+  const {a,b}=filterRange(spec);
+  if(updateFields&&!edited){$('start').value=a;$('end').value=b;}
+  const prev=chartCode===spec.code?view[active]?.d:null;
+  const sameWindow=chartCode===spec.code&&activeSpec===spec;
+  chartCode=spec.code;activeSpec=spec;
+  // Restart moving averages at a gap in fetched months instead of averaging
+  // non-consecutive data from distinct queries.
+  const series=[];let batch=[],prevMonth=null;
+  const seed=seedCoverage.get(spec.code);
+  for(const row of bounded){
+    const m=row.d.slice(0,7);
+    if(prevMonth&&prevMonth!==m){
+      for(let gap=stepMonth(prevMonth,1);gap<m;gap=stepMonth(gap,1)){
+        const verified=monthCache.has(spec.code+'/'+gap)||(seed&&gap>=seed[0]&&gap<seed[1]);
+        if(!verified){series.push(...dataset(batch));batch=[];break;}
+      }
+    }
+    batch.push(row);prevMonth=m;
+  }
+  series.push(...dataset(batch));
+  view=series.filter(r=>a<=r.d&&r.d<=b);
+  const prevId=view.findIndex(x=>x.d===prev);
+  active=sameWindow&&prevId>=0?prevId:view.length-1;
+  if(!sameWindow)hoverY=null;
+  $('symbol').textContent=spec.code+' '+(catalog.get(spec.code)||'')+' ｜ 日 K';
+  $('period').textContent=a.replaceAll('-','/')+' – '+b.replaceAll('-','/')+' ・ '+view.length+' 根'+(spec.code==='TAIEX'?'（點）':'');
+  $('feed').textContent=(bounded.length?'最新已載入交易日：'+bounded.at(-1).d.replaceAll('-','/')+' ｜ ':'')+status;
+  $('volume-detail').hidden=spec.code==='TAIEX';
+  $('plot').hidden=!view.length;
+  $('empty').hidden=Boolean(view.length)||!spec.done;
+  draw();
+}
+async function query(range=selectedRange){
+  const code=codeValue($('ticker').value),today=cutoff(),a=$('start').value,b=$('end').value;
+  if(!validCode(code)){$('msg').textContent='請輸入上市股票／ETF 代號（例如 2317、0050），或輸入 TAIEX 查大盤。';return;}
+  if(range===null&&(!validDate(a)||!validDate(b)||a>b||a<EARLIEST||b>iso(Date.now()+28800000))){
+    $('msg').textContent='請選擇 2017/05/01 至今天的有效日期，開始日期不可晚於結束日期。';return;
+  }
+  if(range===null&&monthKeys(a,b).length>ARCHIVE_MAX_MONTHS){$('msg').textContent='一次最多查詢 24 個月，請縮短日期區間。';return;}
+  const spec={code,today,a,b,range,serial:++epoch,done:false};
+  selectedRange=range;edited=false;$('ticker').value=code;$('msg').textContent='';
+  document.querySelectorAll('[data-months]').forEach(el=>el.setAttribute('aria-pressed',String(range!==null&&Number(el.dataset.months)===range)));
+  paint(spec,'正在向證交所讀取…');
+  const target=range===null?{a,b:b<today?b:today}:{a:monthsBefore(today,range||6),b:today};
+  const asked=new Set();
+  try{
+    let misses=0;
+    const targetMonths=range===0&&(archive.get(code)||[]).length?[today.slice(0,7)]:monthKeys(target.a<EARLIEST?EARLIEST:target.a,target.b);
+    for(const m of targetMonths){
+      const batch=await fetchMonth(code,m,today,spec.serial);
+      if(spec.serial!==epoch||batch===null)return;
+      asked.add(m);misses=batch.length?0:misses+1;
+      paint(spec,'正在讀取區間內的盤後資料…');
+      if(range!==null&&!(archive.get(code)||[]).length&&misses>=2)break;
+    }
+    const bounds=filterRange(spec), rows=archive.get(code)||[];
+    if(!rows.some(r=>r.d>=bounds.a&&r.d<=bounds.b)){
+      spec.done=true;
+      $('empty').textContent='證交所沒有回傳這段日期的日 K。請核對代號或改選區間；上櫃、興櫃不在本資料源。';
+      paint(spec,'查無這段日期的盤後資料。');return;
+    }
+    if(range===0){spec.done=true;paint(spec,'顯示目前已載入的官方資料。');return;}
+    paint(spec,'日 K 已載入，核對長均線資料…');
+    let m=bounds.a.slice(0,7), noRows=0;
+    for(let n=0;n<17&&m>=EARLIEST.slice(0,7);n++,m=stepMonth(m,-1)){
+      const before=(archive.get(code)||[]).filter(r=>r.d<bounds.a).length;
+      // Never count bars across an unfetched gap toward the warm-up window.
+      const first=(archive.get(code)||[])[0]?.d;
+      const seed=seedCoverage.get(code);
+      const crossesSeed=seed&&m>=seed[0]&&m<=seed[1];
+      if(before>=239&&first&&m>=first.slice(0,7)&&crossesSeed)break;
+      if(!asked.has(m)){
+        const batch=await fetchMonth(code,m,today,spec.serial);
+        if(spec.serial!==epoch||batch===null)return;
+        noRows=batch.length?0:noRows+1;asked.add(m);
+      }
+      if(noRows>=3)break;
+      if((archive.get(code)||[]).filter(r=>r.d<bounds.a&&r.d.slice(0,7)>=m).length>=239)break;
+    }
+    spec.done=true;paint(spec,(archive.get(code)||[]).filter(r=>r.d<bounds.a).length<239?'日 K 已載入；歷史不足的均線不顯示。':'已查詢證交所盤後行情');
+  }catch{
+    if(spec.serial!==epoch)return;
+    spec.done=true;$('empty').textContent='暫時無法向證交所取得這段資料，請稍後重試。';
+    paint(spec,'部分或全部資料暫時無法更新；只顯示已取得的官方資料。');
+  }
+}
+$('query').addEventListener('submit',e=>{e.preventDefault();query();});
+for(const key of ['start','end']){
+  $(key).min=EARLIEST;$(key).max=iso(Date.now()+28800000);
+  $(key).addEventListener('input',()=>{
+    edited=true;selectedRange=null;
+    document.querySelectorAll('[data-months]').forEach(el=>el.setAttribute('aria-pressed','false'));
+  });
+}
+document.querySelectorAll('[data-months]').forEach(el=>el.addEventListener('click',()=>query(Number(el.dataset.months))));
 async function loadArchive(){
+  // If the bundled snapshot is unavailable, continue with the official endpoint.
   try{
     const data=await getJson('./quotes.json');
-    if(data.schema!==1||data.basis!=='unadjusted')throw Error('unexpected snapshot');
-    for(const code of catalog.keys()){
+    if(data.schema===1&&data.basis==='unadjusted')for(const code of ['2330','0050']){
       const input=data.stocks?.[code];
-      if(!Array.isArray(input))throw Error('missing symbol');
-      const rows=merge([],input.map(decodeRow).filter(Boolean));
-      if(!rows.length||rows.length!==input.length)throw Error('invalid snapshot');
-      archive.set(code,rows);
+      if(!Array.isArray(input))continue;
+      const rows=merge([],input.map(r=>decodeRow(r)).filter(Boolean));
+      if(!rows.length||rows.length!==input.length)continue;
+      archive.set(code,merge(rows,archive.get(code)||[]));
+      seedCoverage.set(code,[rows[0].d.slice(0,7),rows.at(-1).d.slice(0,7)]);
     }
-    applyRange(6);
-  }catch{archive.clear();$('feed').textContent='目前無法讀取已驗證的證交所資料，請重新整理頁面。';}
+  }catch{}
+  if(!epoch)query(6);
 }
-document.querySelectorAll('[data-months]').forEach(el=>el.addEventListener('click',()=>applyRange(Number(el.dataset.months))));
 MA.forEach(n=>$('ma'+n).addEventListener('click',e=>{prefs[n]=!prefs[n];e.currentTarget.setAttribute('aria-pressed',String(prefs[n]));draw();}));
 function pick(e){
   if(!dims||!view.length)return;

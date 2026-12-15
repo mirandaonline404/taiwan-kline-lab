@@ -15,12 +15,12 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 .trade-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.trade-summary .metric{background:#17243a;padding:7px 9px}.trade-summary .metric b{white-space:normal;overflow-wrap:anywhere}.trade-summary [data-sign=positive]{color:#ff9fa7}.trade-summary [data-sign=negative]{color:#74e0aa}@media(max-width:640px){.trade-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.trade-summary .metric:last-child{display:block;grid-column:auto}}
 #query{grid-template-columns:repeat(2,minmax(0,240px)) auto;justify-content:start}@media(max-width:760px){#query{grid-template-columns:repeat(2,minmax(0,1fr))}#query .ticker{grid-column:auto}}
 </style></head>
-<body><main><nav class="site-nav" aria-label="網站頁面"><a href="./">日 K 研究室</a><a href="./simulation.html" aria-current="page">模擬交易</a></nav><header><div class="eyebrow">TAIWAN STOCK LAB <span class="tag">證交所盤後資料</span></div><h1>模擬交易</h1><p>輸入股票代號與開始日期，查看每日價格、均線與成交量。用虛擬資金練習買賣，不會送單給券商。</p></header>
+<body><main><nav class="site-nav" aria-label="網站頁面"><a href="./">日 K 研究室</a><a href="./simulation.html" aria-current="page">模擬交易</a></nav><header><div class="eyebrow">TAIWAN STOCK LAB <span class="tag">證交所盤後資料</span></div><h1>模擬交易</h1><p>輸入股票代號與結束日期，查看每日價格、均線與成交量。用虛擬資金練習買賣，不會送單給券商。</p></header>
 <section aria-label="查詢條件"><form id="query" novalidate>
 <label class="ticker">股票代號<input id="ticker" type="text" maxlength="12" value="2330" autocomplete="off" autocapitalize="characters" placeholder="例如 2317、0050"></label>
-<label>開始日期<input id="start" type="date"></label>
+<label>結束日期<input id="end-date" type="date"></label>
 <button class="primary" type="submit">查詢日 K</button></form>
-<p class="hint">從開始日期往後載入 3 個月，只顯示已公布的日 K。支援上市股票及 ETF，不含上櫃、興櫃。</p><p id="msg" role="alert"></p><p id="feed" class="hint" role="status">正在讀取證交所資料…</p></section>
+<p class="hint">以所選日期為結束日，往前查詢 3 個月的日 K（最早提供 2017/05/01）。支援上市股票及 ETF，不含上櫃、興櫃。</p><p id="msg" role="alert"></p><p id="feed" class="hint" role="status">正在讀取證交所資料…</p></section>
 <section aria-labelledby="symbol"><div class="topline"><div><h2 id="symbol"></h2><p id="period" class="sub" role="status"></p></div><div class="toggles" aria-label="均線"><button type="button" id="ma5" style="--ma:#ffd27f" aria-pressed="true">5 日線</button><button type="button" id="ma10" style="--ma:#76dcff" aria-pressed="true">10 日線</button><button type="button" id="ma20" style="--ma:#bca6ff" aria-pressed="true">20 日線</button><button type="button" id="ma60" style="--ma:#ff9e75" aria-pressed="false">60 日線</button><button type="button" id="ma120" style="--ma:#8ddeaa" aria-pressed="false">120 日線</button><button type="button" id="ma240" style="--ma:#f4a6dc" aria-pressed="false">240 日線</button></div></div>
 <div class="trade-deck" aria-label="回放與買賣">
 <div class="trade-actions"><button id="next-window" type="button" aria-describedby="next-range" title="揭開下一個交易日的日 K">NEXT</button><label class="trade-lots">張數<input id="paper-lots" name="lots" form="paper-order" type="number" min="0" max="1000000" step="1" value="0" inputmode="numeric" aria-describedby="sell-availability"></label><button id="paper-buy" type="submit" form="paper-order" name="side" value="buy" disabled>買</button><button id="paper-sell" type="submit" form="paper-order" name="side" value="sell" aria-describedby="sell-availability" disabled>賣</button><button id="paper-reset" type="button" title="只重置目前股票的模擬交易" disabled>買賣歸零</button></div>
@@ -32,7 +32,7 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 <div class="metric"><span>獲利 %</span><b id="trade-return">—</b></div>
 </div>
 <p id="sell-availability" class="hint"></p><p class="hint">僅計入已賣出的損益；獲利 % 以虛擬本金為基準。</p>
-<p id="next-range" class="hint" role="status">回放：先查詢起日往後 3 個月的資料，再按 NEXT 逐根揭開後續日 K。</p>
+<p id="next-range" class="hint" role="status">回放：選一個歷史日期查詢，再按 NEXT 逐根揭開後續日 K。</p>
 <p id="paper-problem" class="hint" role="alert"></p><p id="paper-status" class="hint" role="status"></p>
 </div>
 <div id="empty" hidden>這段日期沒有交易資料，請改選日期。</div>
@@ -263,13 +263,14 @@ function paint(spec,status){
   if(!view.length)syncPaper();
 }
 async function query(){
-  const code=codeValue($('ticker').value), today=cutoff(), a=$('start').value;
+  const code=codeValue($('ticker').value), today=cutoff(), b=$('end-date').value;
   if(!validCode(code)){$('msg').textContent='請輸入上市股票／ETF 代號（例如 2317、0050）。';return;}
-  if(!validDate(a)||a<EARLIEST||a>iso(Date.now()+28800000)){
-    $('msg').textContent='開始日期須介於 2017/05/01 和今天之間。';return;
+  if(!validDate(b)||b<EARLIEST||b>iso(Date.now()+28800000)){
+    $('msg').textContent='結束日期須介於 2017/05/01 和今天之間。';return;
   }
-  const b=shiftMonths(a,3), through=b<today?b:today, provider='證交所';
-  const spec={code,today,a,b,serial:++epoch,done:false};
+  const from=shiftMonths(b,-3), a=from<EARLIEST?EARLIEST:from;
+  const through=b<today?b:today, provider='證交所';
+  const spec={code,today,a,b,anchor:b,serial:++epoch,done:false};
   $('next-range').textContent=REPLAY_HINT;
   $('ticker').value=code;$('msg').textContent='';
   paint(spec,'正在讀取'+provider+'資料…');
@@ -284,7 +285,7 @@ async function query(){
     const bounds=spec, rows=archive.get(code)||[];
     if(!rows.some(r=>r.d>=a&&r.d<=through)){
       spec.done=true;
-      $('empty').textContent=a>today?'開始日期的盤後日 K 尚未公布。':'證交所沒有回傳這段日期的日 K。請核對代號或改選開始日期。';
+      $('empty').textContent=a>today?'所選日期的盤後日 K 尚未公布。':'證交所沒有回傳這段日期的日 K。請核對代號或改選結束日期。';
       paint(spec,'查無這段日期的盤後資料。');return;
     }
     paint(spec,'日 K 已載入，核對長均線資料…');
@@ -312,11 +313,11 @@ async function query(){
   }
 }
 $('query').addEventListener('submit',e=>{e.preventDefault();query();});
-$('start').min=EARLIEST;
-$('start').max=iso(Date.now()+28800000);
-$('start').value=shiftMonths(cutoff(),-3);
-$('start').addEventListener('input',()=>{$('next-range').textContent=REPLAY_HINT;});
-const REPLAY_HINT='回放：先查詢起日往後 3 個月的資料，再按 NEXT 逐根揭開後續日 K。';
+$('end-date').min=EARLIEST;
+$('end-date').max=iso(Date.now()+28800000);
+$('end-date').value=cutoff();
+$('end-date').addEventListener('input',()=>{$('next-range').textContent=REPLAY_HINT;});
+const REPLAY_HINT='回放：選一個歷史日期查詢，再按 NEXT 逐根揭開後續日 K。';
 function findNextBar(rows,after,through){
   return rows.find(r=>r.d>after&&r.d<=through);
 }
@@ -335,22 +336,22 @@ async function nextBar(code,after,through,serial){
   return null;
 }
 $('next-window').addEventListener('click',async()=>{
-  const code=codeValue($('ticker').value), a=$('start').value, spec=activeSpec;
+  const code=codeValue($('ticker').value), anchor=$('end-date').value, spec=activeSpec;
   const today=cutoff(), button=$('next-window'), msg=$('msg'), status=$('next-range');
   msg.textContent='';
-  if(!spec||spec.code!==code||spec.a!==a){
-    msg.textContent='請先查詢這個股票代號及開始日期，再按 NEXT。';return;
+  if(!spec||spec.code!==code||spec.anchor!==anchor){
+    msg.textContent='請先查詢這個股票代號及結束日期，再按 NEXT。';return;
   }
   if(!spec.done){status.textContent='正在載入日 K，請稍候。';return;}
   const b=spec.b;
-  if(b>=today){status.textContent='目前沒有下一根已公布的日 K。想回放更早的日 K，可將開始日期往前調。';return;}
+  if(b>=today){status.textContent='目前沒有下一根已公布的日 K。想回放更早的日 K，可將結束日期往前調。';return;}
   const serial=spec.serial;
   button.disabled=true;status.textContent='正在找下一個交易日…';
   try{
     const bar=await nextBar(code,b,today,serial);
-    if(serial!==epoch||activeSpec!==spec||$('start').value!==a||codeValue($('ticker').value)!==code)return;
+    if(serial!==epoch||activeSpec!==spec||$('end-date').value!==anchor||codeValue($('ticker').value)!==code)return;
     if(!bar){status.textContent='目前沒有下一根已公布的日 K。';return;}
-    if(monthKeys(a,bar.d).length>ARCHIVE_MAX_MONTHS){msg.textContent='回放已超過 24 個月，請把開始日期往後調。';status.textContent=REPLAY_HINT;return;}
+    if(monthKeys(spec.a,bar.d).length>ARCHIVE_MAX_MONTHS){msg.textContent='回放已超過 24 個月，請改選較近的結束日期並重新查詢。';status.textContent=REPLAY_HINT;return;}
     spec.b=bar.d;spec.today=today;
     paint(spec,'已揭開下一根日 K。');
     sel(view.length-1);

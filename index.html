@@ -1,57 +1,109 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="用範例資料試用台股日 K 線與成交量查詢"><meta name="color-scheme" content="dark"><title>台股日 K 線研究室</title>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="查詢臺灣證券交易所日 K 線與成交量"><meta name="color-scheme" content="dark"><title>台股日 K 線研究室</title>
 <style>
 :root{color-scheme:dark;--bg:#0c111d;--panel:#141e30;--line:#2a3950;--text:#f1f5fb;--muted:#a9b7cc;--accent:#81e8f5;--up:#ff656f;--down:#4acf94}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#1a3049,transparent 62%),var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
 main{max-width:1100px;margin:auto;padding:clamp(16px,4vw,52px)}header{margin-bottom:24px}.eyebrow{font:700 .82rem/1.5 ui-monospace,monospace;letter-spacing:.11em;color:var(--accent)}h1{margin:7px 0 3px;font-size:clamp(2rem,5vw,3.4rem);letter-spacing:-.035em;line-height:1.12}h2{margin:0;font-size:1.15rem}p{margin:.35rem 0;color:var(--muted)}.tag{display:inline-block;padding:3px 9px;border:1px solid #665439;background:#302819;color:#ffdb97;border-radius:99px;font-size:.83rem;white-space:nowrap}
 section{margin-bottom:15px;border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:clamp(12px,2.5vw,24px)}form{display:grid;grid-template-columns:.82fr 1fr 1fr auto;gap:12px;align-items:end}
 label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit;color:var(--text);min-height:44px;border:1px solid #394c68;border-radius:9px;padding:7px 10px}input{width:100%;min-width:0;background:#0e1727;margin-top:4px}input[type=date]{min-inline-size:0;display:block;text-align:left}button{cursor:pointer;background:#17263b}.primary{background:var(--accent);color:#0c2030;border-color:transparent;font-weight:750;padding-inline:20px}button:focus-visible,input:focus-visible,svg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:#143140}
-.tools,.topline,.toggles{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tools{margin-top:12px}.topline{justify-content:space-between}.tools button,.toggles button{font-size:.9rem}.toggles{display:grid;grid-template-columns:repeat(6,max-content)}.toggles button::before{content:"";display:inline-block;width:.65em;height:.65em;border-radius:50%;background:var(--ma);margin-inline-end:.4em}.toggles button[aria-pressed=true]{border-color:var(--ma)}@media(max-width:550px){.toggles{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.toggles button{white-space:nowrap}}.hint,.sub{font-size:.87rem}.hint{margin-top:8px}#msg{color:#ffbdc0;margin:0}#msg:not(:empty){margin-top:8px}.details{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 3px}.metric{padding:6px 7px;border-radius:8px;background:#101929;min-width:0}.metric span{display:block;font-size:.78rem;color:var(--muted)}.metric b{font-size:clamp(.79rem,2.5vw,1rem);font-variant-numeric:tabular-nums;white-space:nowrap}#cursor{font-size:.87rem;color:#d2e2fa;font-variant-numeric:tabular-nums;margin-top:12px}#chart{display:block;width:100%;height:340px;touch-action:pan-y;overflow:hidden}footer{text-align:center;color:var(--muted);font-size:.83rem;padding-bottom:8px}#empty{padding:30px;text-align:center;color:var(--muted)}[hidden]{display:none!important}
-@media(max-width:640px){form{grid-template-columns:1fr 1fr;gap:8px}.ticker{grid-column:1/-1}.primary{grid-column:1/-1}#chart{height:300px}.metric{padding-inline:4px}.topline{align-items:flex-start}}
+.tools,.topline,.toggles{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tools{margin-top:12px}.topline{justify-content:space-between}.tools button,.toggles button{font-size:.9rem}.toggles{display:grid;grid-template-columns:repeat(6,max-content)}.toggles button::before{content:"";display:inline-block;width:.65em;height:.65em;border-radius:50%;background:var(--ma);margin-inline-end:.4em}.toggles button[aria-pressed=true]{border-color:var(--ma)}@media(max-width:550px){.toggles{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.toggles button{white-space:nowrap}}.hint,.sub{font-size:.87rem}.hint{margin-top:8px}#msg{color:#ffbdc0;margin:0}#msg:not(:empty){margin-top:8px}.details{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 3px}.metric{padding:6px 7px;border-radius:8px;background:#101929;min-width:0}.metric span{display:block;font-size:.78rem;color:var(--muted)}.metric b{font-size:clamp(.79rem,2.5vw,1rem);font-variant-numeric:tabular-nums;white-space:nowrap}#cursor{font-size:.87rem;color:#d2e2fa;font-variant-numeric:tabular-nums;margin-top:12px}#chart{display:block;width:100%;height:340px;touch-action:pan-y;overflow:hidden}footer a{color:var(--accent)}footer{text-align:center;color:var(--muted);font-size:.83rem;padding-bottom:8px}#empty{padding:30px;text-align:center;color:var(--muted)}[hidden]{display:none!important}
+@media(max-width:640px){.details{grid-template-columns:repeat(4,minmax(0,1fr))}.metric:last-child{grid-column:1/-1;display:flex;gap:8px;align-items:baseline}form{grid-template-columns:1fr 1fr;gap:8px}.ticker{grid-column:1/-1}.primary{grid-column:1/-1}#chart{height:300px}.metric{padding-inline:4px}.topline{align-items:flex-start}}
 </style></head>
-<body><main><header><div class="eyebrow">TAIWAN STOCK LAB <span class="tag">模擬資料</span></div><h1>台股日 K 線研究室</h1><p>輸入股票代號、選擇日期，查看每日價格、均線與成交量。</p></header>
+<body><main><header><div class="eyebrow">TAIWAN STOCK LAB <span class="tag">證交所盤後資料</span></div><h1>台股日 K 線研究室</h1><p>輸入股票代號、選擇日期，查看每日價格、均線與成交量。</p></header>
 <section aria-label="查詢條件"><form id="query" novalidate>
-<label class="ticker">股票代號<input id="ticker" type="text" maxlength="10" value="2330" autocomplete="off" autocapitalize="characters" placeholder="例如 3293、0050"></label>
-<label>開始日期<input id="start" type="date" min="2026-06-15" max="2026-12-14" value="2026-06-15"></label>
-<label>結束日期<input id="end" type="date" min="2026-06-15" max="2026-12-14" value="2026-12-14"></label>
+<label class="ticker">股票代號<input id="ticker" type="text" maxlength="10" value="2330" autocomplete="off" autocapitalize="characters" placeholder="例如 2330、0050"></label>
+<label>開始日期<input id="start" type="date"></label>
+<label>結束日期<input id="end" type="date"></label>
 <button class="primary" type="submit">查詢日 K</button></form>
-<div class="tools" aria-label="快速日期區間"><button type="button" data-months="1" aria-pressed="false">近 1 個月</button><button type="button" data-months="3" aria-pressed="false">近 3 個月</button><button type="button" data-months="6" aria-pressed="true">近 6 個月</button><button type="button" data-months="0" aria-pressed="false">全部範例</button></div>
-<p class="hint">試試 3293 鈊象、2330 台積電、0050 元大台灣50；樣本日期 2026/06/15–12/14。</p><p id="msg" role="alert"></p></section>
+<div class="tools" aria-label="快速日期區間"><button type="button" data-months="1" aria-pressed="false">近 1 個月</button><button type="button" data-months="3" aria-pressed="false">近 3 個月</button><button type="button" data-months="6" aria-pressed="true">近 6 個月</button><button type="button" data-months="0" aria-pressed="false">全部資料</button></div>
+<p class="hint">目前提供 2330 台積電、0050 元大台灣50。</p><p id="msg" role="alert"></p><p id="feed" class="hint" role="status">正在讀取證交所資料…</p></section>
 <section aria-labelledby="symbol"><div class="topline"><div><h2 id="symbol"></h2><p id="period" class="sub" role="status"></p></div><div class="toggles" aria-label="均線"><button type="button" id="ma5" style="--ma:#ffd27f" aria-pressed="true">5 日線</button><button type="button" id="ma10" style="--ma:#76dcff" aria-pressed="false">10 日線</button><button type="button" id="ma20" style="--ma:#bca6ff" aria-pressed="true">20 日線</button><button type="button" id="ma60" style="--ma:#ff9e75" aria-pressed="false">60 日線</button><button type="button" id="ma120" style="--ma:#8ddeaa" aria-pressed="false">120 日線</button><button type="button" id="ma240" style="--ma:#f4a6dc" aria-pressed="false">240 日線</button></div></div>
-<div id="empty" hidden>這段日期沒有範例交易日，請改選日期。</div>
-<div id="plot"><div id="cursor"></div><div class="details" aria-label="所選日期開高低收與成交量">
-<div class="metric"><span>開盤</span><b id="o"></b></div><div class="metric"><span>最高</span><b id="h"></b></div><div class="metric"><span>最低</span><b id="l"></b></div><div class="metric"><span>收盤</span><b id="c"></b></div><div class="metric"><span>成交量（張）</span><b id="v"></b></div></div>
-<svg id="chart" tabindex="0" role="group" aria-label="走勢圖。按左右方向鍵選取交易日。" aria-describedby="chartHint"></svg><p id="chartHint" class="hint">點按 K 棒看當日明細。紅 K：收高於開；綠 K：收低於開。圖下方為成交量。均線用最近 N 個交易日的收盤價計算，包含選取區間之前的模擬資料。</p></div></section>
-<footer>本頁為操作原型。價格、成交量與歷史日期均為模擬示意，未連接行情服務。</footer></main>
+<div id="empty" hidden>這段日期沒有交易資料，請改選日期。</div>
+<div id="plot" hidden><div id="cursor"></div><div class="details" aria-label="所選日期開高低收與成交量">
+<div class="metric"><span>開盤</span><b id="o"></b></div><div class="metric"><span>最高</span><b id="h"></b></div><div class="metric"><span>最低</span><b id="l"></b></div><div class="metric"><span>收盤</span><b id="c"></b></div><div class="metric"><span>成交股數</span><b id="v"></b></div></div>
+<svg id="chart" tabindex="0" role="group" aria-label="走勢圖。按左右方向鍵選取交易日。" aria-describedby="chartHint"></svg><p id="chartHint" class="hint">點按 K 棒看當日明細。紅 K：收高於開；綠 K：收低於開。圖下方為成交股數。均線以最近 N 筆未還原收盤價計算，資料不足時不畫。</p></div></section>
+<footer>資料來源：<a href="https://www.twse.com.tw/zh/trading/historical/stock-day.html">臺灣證券交易所</a> · <a href="https://data.gov.tw/dataset/11549">盤後個股日成交資訊</a> · <a href="https://data.gov.tw/license">政府資料開放授權條款第 1 版</a><br>盤後資料，非即時報價。股價未做除權息或分割還原；圖表為整理後的資料。</footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), iso=t=>new Date(t).toISOString().slice(0,10);
-const MIN='2026-06-15',MAX='2026-12-14',WARMUP='2025-06-16',DAY=86400000;
+const catalog=new Map([['2330','台積電'],['0050','元大台灣50']]);
+const ENDPOINT='https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY';
+const archive=new Map(), refreshes=new Map(), feedState=new Map();
+let selectedRange=6, chartCode=null;
+const ymd=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'});
+function taipeiToday(){
+  const v=Object.fromEntries(ymd.formatToParts().map(x=>[x.type,x.value]));return v.year+'-'+v.month+'-'+v.day;
+}
+function decodeRow(r){
+  if(!Array.isArray(r)||r.length!==6)return null;
+  const [d,o,h,l,c,v]=r;
+  if(typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Number.isFinite(Date.parse(d))||iso(d)!==d||![o,h,l,c,v].every(Number.isFinite)||l<=0||l>Math.min(o,c)||h<Math.max(o,c)||!Number.isSafeInteger(v)||v<0)return null;
+  return {d,o,h,l,c,v};
+}
+function decodeMonth(payload,code,month,today){
+  const fields=['日期','開盤價','最高價','最低價','收盤價','成交股數'];
+  if(payload.stat!=='OK'||!String(payload.title).split(/\s+/).includes(code)||String(payload.date).slice(0,6)!==month||!Array.isArray(payload.fields)||!Array.isArray(payload.data))throw Error('invalid month');
+  const ix=fields.map(x=>payload.fields.indexOf(x));
+  if(ix.some(i=>i<0))throw Error('missing fields');
+  const number=x=>/^-?\d+(?:\.\d+)?$/.test(x)?Number(x):NaN;
+  return payload.data.flatMap(row=>{
+    const [ymd,o,h,l,c,v]=ix.map(i=>String(row[i]).trim().replaceAll(',',''));
+    const m=/^(\d{2,3})\/(\d{2})\/(\d{2})$/.exec(ymd);
+    if(!m||[o,h,l,c].some(x=>x==='--'||x==='---'))return [];
+    const d=(Number(m[1])+1911)+'-'+m[2]+'-'+m[3];
+    if(d.slice(0,7).replace('-','')!==month||d>today)return [];
+    const item=decodeRow([d,...[o,h,l,c,v].map(number)]);return item?[item]:[];
+  });
+}
+function merge(rows,added){
+  const m=new Map(rows.map(r=>[r.d,r]));
+  added.forEach(r=>m.set(r.d,r));return [...m.values()].sort((a,b)=>a.d.localeCompare(b.d));
+}
+async function getJson(url){
+  const ac=new AbortController(), id=setTimeout(()=>ac.abort(),9000);
+  try{const r=await fetch(url,{signal:ac.signal,cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);return await r.json();}
+  finally{clearTimeout(id);}
+}
+function setBounds(rows){
+  const min=rows[0].d,max=rows.at(-1).d;
+  for(const key of ['start','end']){const el=$(key);el.min=min;el.max=max;}
+  return {min,max};
+}
+function dateStatus(code,rows){
+  const status=feedState.get(code)||'正在查詢證交所…';
+  $('feed').textContent='最新交易日：'+rows.at(-1).d.replaceAll('-','/')+' ｜ '+status;
+}
+function refresh(code){
+  if(refreshes.has(code))return refreshes.get(code);
+  const task=(async()=>{
+    let rows=archive.get(code);
+    const today=taipeiToday(),end=today.slice(0,7),from=rows.at(-1).d.slice(0,7);
+    let newest=false;
+    // At most one request per missing month; immediately preserve the verified snapshot on failure.
+    for(let m=from, n=0;m<=end&&n<24;n++){
+      const next=new Date(m+'-01T00:00:00Z');next.setUTCMonth(next.getUTCMonth()+1);
+      const key=m.replace('-',''), q=new URLSearchParams({date:key+'01',stockNo:code,response:'json'});
+      const payload=await getJson(ENDPOINT+'?'+q);
+      if(payload.stat!=='OK'&&m===end&&/沒有|查無|無符合/.test(String(payload.stat))){newest=true;break;}
+      const entries=decodeMonth(payload,code,key,today);
+      if(!entries.length&&m!==end)throw Error('missing historical month');
+      rows=merge(rows,entries);archive.set(code,rows);
+      if(m===end)newest=true;
+      m=iso(next).slice(0,7);
+      if(m<=end)await new Promise(r=>setTimeout(r,350));
+    }
+    feedState.set(code,newest?'已查詢證交所盤後行情':'部分月份尚未更新');
+  })().catch(()=>{feedState.set(code,'暫時無法連線，顯示已存盤後資料');}).finally(()=>{
+    if(chartCode!==code)return;
+    const rows=archive.get(code);dateStatus(code,rows);
+    if($('ticker').value.trim()!==code||$('msg').textContent)return;
+    if(selectedRange!==null)applyRange(selectedRange,false);else {setBounds(rows);submit(null,false);}
+  });
+  refreshes.set(code,task);return task;
+}
 const MA=[5,10,20,60,120,240], COLORS={"5":"#ffd27f","10":"#76dcff","20":"#bca6ff","60":"#ff9e75","120":"#8ddeaa","240":"#f4a6dc"};
-const catalog=new Map([['3293',['鈊象',920,3293]],['2330',['台積電',1450,2330]],['0050',['元大台灣50',63,50]]]);
-function dataset([name,base,seed]){
-  const sampleSeed=seed;
-  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-  const rows=[];let close=base;
-  const n=x=>Math.round(x*100)/100;
-  // Generate earlier simulated closes solely for MA warm-up. Reset at MIN
-  // so the existing sample's OHLC and volume remain unchanged.
-  const first=Date.parse(MIN);
-  seed=(seed^0x5f3759df)>>>0;
-  for(let t=Date.parse(WARMUP);t<first;t+=DAY){
-    const d=new Date(t);if(!d.getUTCDay()||d.getUTCDay()===6)continue;
-    close*=.983+rand()*.034;
-    rows.push({d:iso(t),c:close});
-  }
-  const scale=base/close;
-  rows.forEach(r=>{r.c=n(r.c*scale);});
-  seed=sampleSeed;close=base;
-  for(let t=first;t<=Date.parse(MAX);t+=DAY){
-    const d=new Date(t);if(!d.getUTCDay()||d.getUTCDay()===6)continue;
-    const o=n(close*(.995+rand()*.01)),c=n(o*(.979+rand()*.042)),h=n(Math.max(o,c)*(1+rand()*.012)),l=n(Math.min(o,c)*(1-rand()*.012));
-    rows.push({d:iso(t),o,c,h,l,v:Math.round(1800+rand()*14500+Math.abs(c-o)/o*160000)});close=c;
-  }
-  const prefix=[0];
+function dataset(source){
+  const rows=source.map(r=>({...r})),prefix=[0];
   rows.forEach(r=>prefix.push(prefix[prefix.length-1]+r.c));
   rows.forEach((r,i)=>MA.forEach(n=>{r['m'+n]=i+1<n?null:(prefix[i+1]-prefix[i+1-n])/n;}));
   return rows;
@@ -74,14 +126,14 @@ function draw(){
   dims={left,step};
   const visible=view.flatMap(r=>[r.h,r.l,...MA.map(n=>prefs[n]?r['m'+n]:null).filter(x=>x!=null)]);
   let low=Math.min(...visible),hi=Math.max(...visible),pad=(hi-low)*.09||1;low-=pad;hi+=pad;
-  const y=p=>top+(hi-p)/(hi-low)*(priceEnd-top),x=i=>left+(i+.5)*step,vmax=Math.max(...view.map(r=>r.v)),csize=Math.max(1,Math.min(13,step*.66));
+  const y=p=>top+(hi-p)/(hi-low)*(priceEnd-top),x=i=>left+(i+.5)*step,vmax=Math.max(1,...view.map(r=>r.v)),csize=Math.max(.35,Math.min(13,step*.66));
   const add=(t,a,txt='')=>'<'+t+' '+Object.entries(a).map(([k,v])=>k+'="'+v+'"').join(' ')+'>'+txt+'</'+t+'>';
   const line=(x1,y1,x2,y2,stroke,o={})=>add('line',{x1,y1,x2,y2,stroke,...o});
   const label=(x,y,s,o={})=>add('text',{x,y,fill:'#a9b7cc','font-size':12,...o},s);
   let s='';
   chart.setAttribute('viewBox','0 0 '+W+' '+H);
   for(let i=0;i<=4;i++){const p=hi-(hi-low)*i/4,y0=y(p);s+=line(left,y0,W-right,y0,'#2a3950')+label(left-6,y0+4,fmt.format(p),{'text-anchor':'end'});}
-  s+=line(left,volTop-8,W-right,volTop-8,'#2a3950')+label(0,volTop+10,'量 / 張');
+  s+=line(left,volTop-8,W-right,volTop-8,'#2a3950')+label(0,volTop+10,'量 / 股');
   view.forEach((r,i)=>{
     const cx=x(i),yy=Math.min(y(r.o),y(r.c)),tone=r.c>r.o?'#ff656f':r.c<r.o?'#4acf94':'#b8c6d7',height=r.v/vmax*(volEnd-volTop);
     s+=line(cx,y(r.h),cx,y(r.l),tone)+add('rect',{x:cx-csize/2,y:yy,width:csize,height:Math.max(1,Math.abs(y(r.o)-y(r.c))),fill:tone})+add('rect',{x:cx-csize/2,y:volEnd-height,width:csize,height,fill:tone,opacity:.62});
@@ -99,31 +151,58 @@ function draw(){
   s+=line(x(active),top,x(active),volEnd,'#c0deff',{id:'crosshair','stroke-dasharray':'3 4',opacity:.8,'pointer-events':'none'});
   chart.innerHTML=s;sel(active);
 }
-function submit(range=null){
-  const code=$('ticker').value.trim(),a=$('start').value,b=$('end').value,s=catalog.get(code);
+function submit(range=null,update=true){
+  const code=$('ticker').value.trim(),name=catalog.get(code),rows=archive.get(code);
   let error='';
-  if(!s) error='這版只提供 3293、2330、0050 的模擬資料。';
-  else if(!a||!b) error='請填寫開始和結束日期。';
-  else if(a>b) error='開始日期不能晚於結束日期。';
-  else if(a<MIN||b>MAX)error='日期請選在 2026/06/15–12/14。';
+  if(!name)error='目前只支援 2330 台積電和 0050 元大台灣50。3293 屬於上櫃，未使用證交所資料。';
+  else if(!rows)error='目前沒有已驗證的行情，請重新整理頁面。';
+  if(error){$('msg').textContent=error;return;}
+  const {min,max}=setBounds(rows);
+  const a=$('start').value,b=$('end').value;
+  if(!a||!b)error='請填寫開始和結束日期。';
+  else if(a>b)error='開始日期不能晚於結束日期。';
+  else if(a<min||b>max)error='日期請選在 '+min+' 至 '+max+'。';
   $('msg').textContent=error;if(error)return;
-  $('ticker').value=code;view=dataset(s).filter(r=>r.d>=a&&r.d<=b);active=view.length-1;
-  $('symbol').textContent=code+' '+s[0]+' ｜ 日 K';
+  $('ticker').value=code;chartCode=code;selectedRange=range;
+  view=dataset(rows).filter(r=>r.d>=a&&r.d<=b);active=view.length-1;
+  $('symbol').textContent=code+' '+name+' ｜ 日 K';
   $('period').textContent=a.replaceAll('-','/')+' – '+b.replaceAll('-','/')+' ・ '+view.length+' 根';
   $('empty').hidden=Boolean(view.length);$('plot').hidden=!view.length;
   document.querySelectorAll('[data-months]').forEach(el=>el.setAttribute('aria-pressed',String(range!==null&&Number(el.dataset.months)===range)));
-  draw();
+  dateStatus(code,rows);draw();if(update)refresh(code);
 }
-$('query').addEventListener('submit',e=>{e.preventDefault();submit();});
+$('query').addEventListener('submit',e=>{
+  e.preventDefault();
+  if($('ticker').value.trim()!==chartCode&&selectedRange!==null)applyRange(selectedRange);
+  else submit();
+});
 function monthsBefore(isoDay,months){
   const d=new Date(isoDay), day=d.getUTCDate();
   d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth()-months);
   const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();
   d.setUTCDate(Math.min(day,last)); return iso(d);
 }
-function applyRange(months){
-  const start=months?monthsBefore(MAX,months):MIN;
-  $('start').value=start<MIN?MIN:start;$('end').value=MAX;submit(months);
+function applyRange(months,update=true){
+  const rows=archive.get($('ticker').value.trim());
+  if(!rows){submit(months,update);return;}
+  const {min,max}=setBounds(rows);
+  const start=months?monthsBefore(max,months):min;
+  $('start').value=start<min?min:start;$('end').value=max;submit(months,update);
+}
+for(const key of ['start','end'])$(key).addEventListener('input',()=>{selectedRange=null;});
+async function loadArchive(){
+  try{
+    const data=await getJson('./quotes.json');
+    if(data.schema!==1||data.basis!=='unadjusted')throw Error('unexpected snapshot');
+    for(const code of catalog.keys()){
+      const input=data.stocks?.[code];
+      if(!Array.isArray(input))throw Error('missing symbol');
+      const rows=merge([],input.map(decodeRow).filter(Boolean));
+      if(!rows.length||rows.length!==input.length)throw Error('invalid snapshot');
+      archive.set(code,rows);
+    }
+    applyRange(6);
+  }catch{archive.clear();$('feed').textContent='目前無法讀取已驗證的證交所資料，請重新整理頁面。';}
 }
 document.querySelectorAll('[data-months]').forEach(el=>el.addEventListener('click',()=>applyRange(Number(el.dataset.months))));
 MA.forEach(n=>$('ma'+n).addEventListener('click',e=>{prefs[n]=!prefs[n];e.currentTarget.setAttribute('aria-pressed',String(prefs[n]));draw();}));
@@ -131,5 +210,5 @@ function pick(e){if(dims)sel(Math.floor((e.clientX-chart.getBoundingClientRect()
 chart.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')pick(e);});
 chart.addEventListener('click',pick);
 chart.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();sel(e.key==='Home'?0:e.key==='End'?view.length-1:active+(e.key==='ArrowLeft'?-1:1));}});
-new ResizeObserver(draw).observe(chart);applyRange(6);
+new ResizeObserver(draw).observe(chart);loadArchive();
 </script></body></html>

@@ -11,11 +11,11 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 </style></head>
 <body><main><header><div class="eyebrow">TAIWAN STOCK LAB <span class="tag">模擬資料</span></div><h1>台股日 K 線研究室</h1><p>輸入股票代號、選擇日期，查看每日價格、均線與成交量。</p></header>
 <section aria-label="查詢條件"><form id="query" novalidate>
-<label class="ticker">股票代號<input id="ticker" type="text" maxlength="10" value="3293" autocomplete="off" autocapitalize="characters" placeholder="例如 3293、0050"></label>
-<label>開始日期<input id="start" type="date" min="2026-06-15" max="2026-12-14" value="2026-11-14"></label>
+<label class="ticker">股票代號<input id="ticker" type="text" maxlength="10" value="2330" autocomplete="off" autocapitalize="characters" placeholder="例如 3293、0050"></label>
+<label>開始日期<input id="start" type="date" min="2026-06-15" max="2026-12-14" value="2026-06-15"></label>
 <label>結束日期<input id="end" type="date" min="2026-06-15" max="2026-12-14" value="2026-12-14"></label>
 <button class="primary" type="submit">查詢日 K</button></form>
-<div class="tools" aria-label="快速日期區間"><button type="button" data-days="30" aria-pressed="true">近 1 個月</button><button type="button" data-days="90" aria-pressed="false">近 3 個月</button><button type="button" data-days="0" aria-pressed="false">全部範例</button></div>
+<div class="tools" aria-label="快速日期區間"><button type="button" data-months="1" aria-pressed="false">近 1 個月</button><button type="button" data-months="3" aria-pressed="false">近 3 個月</button><button type="button" data-months="6" aria-pressed="true">近 6 個月</button><button type="button" data-months="0" aria-pressed="false">全部範例</button></div>
 <p class="hint">試試 3293 鈊象、2330 台積電、0050 元大台灣50；樣本日期 2026/06/15–12/14。</p><p id="msg" role="alert"></p></section>
 <section aria-labelledby="symbol"><div class="topline"><div><h2 id="symbol"></h2><p id="period" class="sub" role="status"></p></div><div class="toggles" aria-label="均線"><button type="button" id="ma5" style="--ma:#ffd27f" aria-pressed="true">5 日線</button><button type="button" id="ma10" style="--ma:#76dcff" aria-pressed="false">10 日線</button><button type="button" id="ma20" style="--ma:#bca6ff" aria-pressed="true">20 日線</button><button type="button" id="ma60" style="--ma:#ff9e75" aria-pressed="false">60 日線</button><button type="button" id="ma120" style="--ma:#8ddeaa" aria-pressed="false">120 日線</button><button type="button" id="ma240" style="--ma:#f4a6dc" aria-pressed="false">240 日線</button></div></div>
 <div id="empty" hidden>這段日期沒有範例交易日，請改選日期。</div>
@@ -111,17 +111,25 @@ function submit(range=null){
   $('symbol').textContent=code+' '+s[0]+' ｜ 日 K';
   $('period').textContent=a.replaceAll('-','/')+' – '+b.replaceAll('-','/')+' ・ '+view.length+' 根';
   $('empty').hidden=Boolean(view.length);$('plot').hidden=!view.length;
-  document.querySelectorAll('[data-days]').forEach(el=>el.setAttribute('aria-pressed',String(range!==null&&Number(el.dataset.days)===range)));
+  document.querySelectorAll('[data-months]').forEach(el=>el.setAttribute('aria-pressed',String(range!==null&&Number(el.dataset.months)===range)));
   draw();
 }
 $('query').addEventListener('submit',e=>{e.preventDefault();submit();});
-document.querySelectorAll('[data-days]').forEach(el=>el.addEventListener('click',()=>{
-  const days=Number(el.dataset.days);$('start').value=days?iso(Date.parse(MAX)-days*DAY):MIN;$('end').value=MAX;submit(days);
-}));
+function monthsBefore(isoDay,months){
+  const d=new Date(isoDay), day=d.getUTCDate();
+  d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth()-months);
+  const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();
+  d.setUTCDate(Math.min(day,last)); return iso(d);
+}
+function applyRange(months){
+  const start=months?monthsBefore(MAX,months):MIN;
+  $('start').value=start<MIN?MIN:start;$('end').value=MAX;submit(months);
+}
+document.querySelectorAll('[data-months]').forEach(el=>el.addEventListener('click',()=>applyRange(Number(el.dataset.months))));
 MA.forEach(n=>$('ma'+n).addEventListener('click',e=>{prefs[n]=!prefs[n];e.currentTarget.setAttribute('aria-pressed',String(prefs[n]));draw();}));
 function pick(e){if(dims)sel(Math.floor((e.clientX-chart.getBoundingClientRect().left-dims.left)/dims.step));}
 chart.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')pick(e);});
 chart.addEventListener('click',pick);
 chart.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();sel(e.key==='Home'?0:e.key==='End'?view.length-1:active+(e.key==='ArrowLeft'?-1:1));}});
-new ResizeObserver(draw).observe(chart);submit(30);
+new ResizeObserver(draw).observe(chart);applyRange(6);
 </script></body></html>

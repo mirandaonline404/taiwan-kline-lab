@@ -18,7 +18,8 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 <label>開始日期<input id="start" type="date"></label>
 <label>結束日期<input id="end" type="date"></label>
 <button class="primary" type="submit">查詢日 K</button></form>
-<div class="tools" role="group" aria-label="快速日期區間"><button type="button" data-months="1" aria-pressed="false">近 1 個月</button><button type="button" data-months="3" aria-pressed="false">近 3 個月</button><button type="button" data-months="6" aria-pressed="true">近 6 個月</button><button id="next-window" type="button" title="開始日期減一天，結束日期加一天">NEXT</button></div>
+<div class="tools" role="group" aria-label="快速日期區間"><button type="button" data-months="1" aria-pressed="false">近 1 個月</button><button type="button" data-months="3" aria-pressed="false">近 3 個月</button><button type="button" data-months="6" aria-pressed="true">近 6 個月</button><button id="next-window" type="button" aria-describedby="next-range" title="開始日期減一天，結束日期加一天">NEXT</button></div>
+<p id="next-range" class="hint" role="status"></p>
 <p class="hint">輸入上市股票或 ETF 代號（如 2317、0050）；不含上櫃、興櫃。</p><p id="msg" role="alert"></p><p id="feed" class="hint" role="status">正在讀取證交所資料…</p></section>
 <section aria-labelledby="symbol"><div class="topline"><div><h2 id="symbol"></h2><p id="period" class="sub" role="status"></p></div><div class="toggles" aria-label="均線"><button type="button" id="ma5" style="--ma:#ffd27f" aria-pressed="true">5 日線</button><button type="button" id="ma10" style="--ma:#76dcff" aria-pressed="true">10 日線</button><button type="button" id="ma20" style="--ma:#bca6ff" aria-pressed="true">20 日線</button><button type="button" id="ma60" style="--ma:#ff9e75" aria-pressed="false">60 日線</button><button type="button" id="ma120" style="--ma:#8ddeaa" aria-pressed="false">120 日線</button><button type="button" id="ma240" style="--ma:#f4a6dc" aria-pressed="false">240 日線</button></div></div>
 <div id="empty" hidden>這段日期沒有交易資料，請改選日期。</div>
@@ -229,7 +230,8 @@ function paint(spec,status,updateFields=true){
   if(spec.serial!==epoch)return;
   const rows=archive.get(spec.code)||[], bounded=rows.filter(r=>r.d<=spec.today);
   const {a,b}=filterRange(spec);
-  if(updateFields&&!edited){$('start').value=a;$('end').value=b;}
+  // Only quick presets can rewrite the input dates as their latest data arrives.
+  if(updateFields&&!edited&&spec.range!==null){$('start').value=a;$('end').value=b;}
   const prev=chartCode===spec.code?view[active]?.d:null;
   const sameWindow=chartCode===spec.code&&activeSpec===spec;
   chartCode=spec.code;activeSpec=spec;
@@ -260,8 +262,8 @@ function paint(spec,status,updateFields=true){
   draw();
   if(!view.length)syncPaper();
 }
-async function query(range=selectedRange){
-  const code=codeValue($('ticker').value),today=cutoff(),a=$('start').value,b=$('end').value;
+async function query(range=selectedRange,dates=null){
+  const code=codeValue($('ticker').value),today=cutoff(),a=dates?.start??$('start').value,b=dates?.end??$('end').value;
   if(!validCode(code)){$('msg').textContent='請輸入上市股票／ETF 代號（例如 2317、0050）。';return;}
   if(range===null&&(!validDate(a)||!validDate(b)||a>b||a<EARLIEST||a>iso(Date.now()+28800000))){
     $('msg').textContent='開始日期須介於 2017/05/01 和今天之間，且不得晚於結束日期。';return;
@@ -270,6 +272,7 @@ async function query(range=selectedRange){
   if(code==='TPEX'&&range===null&&a<TPEX_START){$('msg').textContent='櫃買指數本站自 2025/04/01 起提供，請調整開始日期。';return;}
   const provider=code==='TPEX'?'櫃買中心':'證交所';
   const spec={code,today,a,b,range,serial:++epoch,done:false};
+  $('next-range').textContent=dates?'開始 '+a.replaceAll('-','/')+'（−1 天）｜結束 '+b.replaceAll('-','/')+'（+1 天）':'';
   selectedRange=range;edited=false;$('ticker').value=code;$('msg').textContent='';
   document.querySelectorAll('[data-months]').forEach(el=>el.setAttribute('aria-pressed',String(range!==null&&Number(el.dataset.months)===range)));
   paint(spec,'正在讀取'+provider+'資料…');
@@ -321,7 +324,7 @@ for(const key of ['start','end']){
   $(key).min=EARLIEST;
   if(key==='start')$(key).max=iso(Date.now()+28800000);
   $(key).addEventListener('input',()=>{
-    edited=true;selectedRange=null;
+    edited=true;selectedRange=null;$('next-range').textContent='';
     document.querySelectorAll('[data-months]').forEach(el=>el.setAttribute('aria-pressed','false'));
   });
 }
@@ -336,8 +339,9 @@ $('next-window').addEventListener('click',()=>{
   if(!next){$('msg').textContent='請先選擇有效的開始日期和結束日期。';return;}
   if(next.start<EARLIEST){$('msg').textContent='已到最早可查日期，無法再往前延長。';return;}
   if(monthKeys(next.start,next.end).length>ARCHIVE_MAX_MONTHS){$('msg').textContent='區間已達 24 個月查詢上限。';return;}
+  if(!validCode(codeValue($('ticker').value))){$('msg').textContent='請先輸入有效的股票代號，再按 NEXT。';return;}
   $('start').value=next.start;$('end').value=next.end;
-  selectedRange=null;query(null);
+  query(null,next);
 });
 async function loadArchive(){
   // If the bundled snapshot is unavailable, continue with the official endpoint.

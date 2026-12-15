@@ -12,6 +12,7 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 .site-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.site-nav a{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:6px 12px;color:var(--accent);font-size:.9rem;text-decoration:none}.site-nav a:hover,.site-nav a[aria-current=page]{border-color:var(--accent);background:#143140}.site-nav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .paper-form{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;margin:12px 0}.paper-form select{width:100%;margin-top:4px;min-height:44px;border:1px solid #394c68;border-radius:9px;color:var(--text);background:#0e1727;font:inherit;padding:7px 10px}.paper-form .primary{grid-column:1/-1;justify-self:start}.paper-form .capital{grid-column:1/-1}.paper-form .capital input{max-width:260px}.paper-form button:disabled{opacity:.5;cursor:not-allowed}.paper-metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}.paper-metrics .metric:last-child{display:block;grid-column:auto}.paper-metrics b{white-space:normal;overflow-wrap:anywhere}.paper-table-wrap{overflow:auto;margin:.6rem 0}.paper-table{border-collapse:collapse;min-width:665px;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}.paper-table th,.paper-table td{border-bottom:1px solid var(--line);text-align:right;padding:8px 6px;white-space:nowrap}.paper-table th:first-child,.paper-table td:first-child,.paper-table th:nth-child(2),.paper-table td:nth-child(2){text-align:left}.paper-table th{color:var(--muted)}#paper-status{min-height:1.35em;color:var(--accent)}#paper-problem{color:#ffbdc0}#paper-undo{font-size:.88rem}#paper-undo:disabled{opacity:.5;cursor:not-allowed}@media(max-width:520px){.paper-metrics{grid-template-columns:1fr 1fr}.paper-form{grid-template-columns:1fr 1fr}.paper-form label:first-of-type{grid-column:1/-1}}
 .trade-deck{margin:12px 0;padding:10px 12px;border-block:1px solid var(--line);background:#101929;border-radius:9px}.trade-actions{display:flex;flex-wrap:wrap;align-items:end;gap:8px}.trade-lots{display:flex;align-items:center;gap:6px;margin-inline-start:4px}.trade-lots input{margin:0;width:clamp(64px,15vw,100px)}.trade-actions button{font-weight:750;min-width:51px;white-space:nowrap}.trade-actions #next-window{color:var(--accent);border-color:#50748d}.trade-actions #paper-buy{color:#ff9fa7;border-color:#94474f}.trade-actions #paper-sell{color:#74e0aa;border-color:#377b60}.trade-actions button:disabled{opacity:.5;cursor:not-allowed}.trade-deck p:empty{display:none}#paper-status{min-height:0}.paper-form .capital{grid-column:auto}.paper-form{grid-template-columns:repeat(2,minmax(0,240px))}@media(max-width:520px){.paper-form label:first-of-type{grid-column:1/-1}}
+.trade-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.trade-summary .metric{background:#17243a;padding:7px 9px}.trade-summary .metric b{white-space:normal;overflow-wrap:anywhere}.trade-summary [data-sign=positive]{color:#ff9fa7}.trade-summary [data-sign=negative]{color:#74e0aa}@media(max-width:640px){.trade-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.trade-summary .metric:last-child{display:block;grid-column:auto}}
 </style></head>
 <body><main><nav class="site-nav" aria-label="網站頁面"><a href="./">日 K 研究室</a><a href="./simulation.html" aria-current="page">模擬交易</a></nav><header><div class="eyebrow">TAIWAN STOCK LAB <span class="tag">證交所盤後資料</span></div><h1>模擬交易</h1><p>輸入股票代號、選擇日期，查看每日價格、均線與成交量。用虛擬資金練習買賣，不會送單給券商。</p></header>
 <section aria-label="查詢條件"><form id="query" novalidate>
@@ -24,7 +25,14 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 <section aria-labelledby="symbol"><div class="topline"><div><h2 id="symbol"></h2><p id="period" class="sub" role="status"></p></div><div class="toggles" aria-label="均線"><button type="button" id="ma5" style="--ma:#ffd27f" aria-pressed="true">5 日線</button><button type="button" id="ma10" style="--ma:#76dcff" aria-pressed="true">10 日線</button><button type="button" id="ma20" style="--ma:#bca6ff" aria-pressed="true">20 日線</button><button type="button" id="ma60" style="--ma:#ff9e75" aria-pressed="false">60 日線</button><button type="button" id="ma120" style="--ma:#8ddeaa" aria-pressed="false">120 日線</button><button type="button" id="ma240" style="--ma:#f4a6dc" aria-pressed="false">240 日線</button></div></div>
 <div class="trade-deck" aria-label="回放與買賣">
 <div class="trade-actions"><button id="next-window" type="button" aria-describedby="next-range" title="揭開下一個交易日的日 K">NEXT</button><label class="trade-lots">張數<input id="paper-lots" name="lots" form="paper-order" type="number" min="1" max="1000000" step="1" value="1" inputmode="numeric" aria-describedby="sell-availability"></label><button id="paper-buy" type="submit" form="paper-order" name="side" value="buy" disabled>買</button><button id="paper-sell" type="submit" form="paper-order" name="side" value="sell" aria-describedby="sell-availability" disabled>賣</button></div>
-<p id="trade-quote" class="sub">請先載入股票日 K。</p><p id="sell-availability" class="hint"></p>
+<p id="trade-quote" class="sub">請先載入股票日 K。</p>
+<div class="trade-summary" aria-label="買賣帳戶摘要">
+<div class="metric"><span>可賣庫存</span><b id="trade-inventory">—</b></div>
+<div class="metric"><span>剩餘本金（現金）</span><b id="trade-cash">—</b></div>
+<div class="metric"><span>獲利金額</span><b id="trade-profit">—</b></div>
+<div class="metric"><span>獲利 %</span><b id="trade-return">—</b></div>
+</div>
+<p id="sell-availability" class="hint"></p><p id="trade-mark" class="hint"></p>
 <p id="next-range" class="hint" role="status">回放：先查到想開始練習的那一天，再按 NEXT 逐根揭開後面的日 K。</p>
 <p id="paper-problem" class="hint" role="alert"></p><p id="paper-status" class="hint" role="status"></p>
 </div>
@@ -402,7 +410,20 @@ const books=new Map();
 let paperCode=null, lastPaperBook=null, paperSaved=true;
 const currency=new Intl.NumberFormat('zh-TW',{style:'currency',currency:'TWD',maximumFractionDigits:0});
 const percent=new Intl.NumberFormat('zh-TW',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2});
+const summaryCash=new Intl.NumberFormat('zh-TW',{style:'currency',currency:'TWD',minimumFractionDigits:0,maximumFractionDigits:2});
+const signedMoney=new Intl.NumberFormat('zh-TW',{style:'currency',currency:'TWD',minimumFractionDigits:0,maximumFractionDigits:2,signDisplay:'exceptZero'});
+const signedPercent=new Intl.NumberFormat('zh-TW',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:'exceptZero'});
 const money=cents=>currency.format(cents/100);
+function showTradeSummary(cash=null,lots=null,profit=null,capital=null,mark=''){
+  const hasBook=cash!==null, sign=profit>0?'positive':profit<0?'negative':'flat';
+  $('trade-inventory').textContent=hasBook?integer.format(lots)+' 張':'—';
+  $('trade-cash').textContent=hasBook?summaryCash.format(cash/100):'—';
+  $('trade-profit').textContent=hasBook?signedMoney.format(profit/100):'—';
+  $('trade-return').textContent=hasBook?signedPercent.format(profit/capital):'—';
+  $('trade-profit').dataset.sign=sign;
+  $('trade-return').dataset.sign=sign;
+  $('trade-mark').textContent=mark;
+}
 const paperKey=code=>'paper:v1:'+code;
 const capitalOK=v=>Number.isSafeInteger(v)&&v>0&&v<=PAPER_MAX_CAPITAL;
 function bookTotals(book){
@@ -465,11 +486,11 @@ function syncPaper(){
   $('sell-availability').textContent='';
   $('paper-context').textContent=!code?'請先載入股票日 K。':!sameTicker?'請先查詢輸入的股票代號。':code+' '+(catalog.get(code)||'')+(bar?' ｜ 交易日 '+bar.d.replaceAll('-','/'):' ｜ 尚無可下單的日 K');
   $('paper-undo').disabled=!sameTicker||!book?.orders.length;
-  if(!book)return;
+  if(!book){showTradeSummary();return;}
   const {cash,lots,last,history}=bookTotals(book);
   if(sameTicker){
     $('paper-sell').disabled=!bar||!validLots||orderLots>lots;
-    $('sell-availability').textContent=lots===0?'無可賣庫存，須先買進。':orderLots>lots?'張數超過庫存，最多可賣 '+integer.format(lots)+' 張。':'可賣庫存：'+integer.format(lots)+' 張。';
+    $('sell-availability').textContent=lots===0?'無可賣庫存，須先買進。':orderLots>lots?'張數超過庫存，最多可賣 '+integer.format(lots)+' 張。':'';
   }
   let markDay=bar?.d??null, markPrice=bar?Math.round(bar.c*100):null, markKind='收盤';
   if(last&&(!markDay||markDay<last.day)){
@@ -479,6 +500,10 @@ function syncPaper(){
     if(!prior)markKind='成交';
   }
   const equity=lots?cash+lots*markPrice*1000:cash;
+  const initial=book.capital*100, profit=equity-initial;
+  const mark=last&&markDay&&(!bar||bar.d<markDay)?'損益以最後成交日 '+markDay.replaceAll('-','/')+' 的'+markKind+'價估算。':'';
+  if(sameTicker)showTradeSummary(cash,lots,profit,initial,mark);
+  else showTradeSummary();
   $('paper-cash').textContent=money(cash);
   $('paper-shares').textContent=integer.format(lots)+' 張';
   $('paper-equity').textContent=money(equity);

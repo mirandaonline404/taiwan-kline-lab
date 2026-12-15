@@ -6,7 +6,7 @@
 main{max-width:1100px;margin:auto;padding:clamp(16px,4vw,52px)}header{margin-bottom:24px}.eyebrow{font:700 .82rem/1.5 ui-monospace,monospace;letter-spacing:.11em;color:var(--accent)}h1{margin:7px 0 3px;font-size:clamp(2rem,5vw,3.4rem);letter-spacing:-.035em;line-height:1.12}h2{margin:0;font-size:1.15rem}p{margin:.35rem 0;color:var(--muted)}.tag{display:inline-block;padding:3px 9px;border:1px solid #665439;background:#302819;color:#ffdb97;border-radius:99px;font-size:.83rem;white-space:nowrap}
 section{margin-bottom:15px;border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:clamp(12px,2.5vw,24px)}form{display:grid;grid-template-columns:.82fr 1fr 1fr auto;gap:12px;align-items:end}
 label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit;color:var(--text);min-height:44px;border:1px solid #394c68;border-radius:9px;padding:7px 10px}input{width:100%;min-width:0;background:#0e1727;margin-top:4px}input[type=date]{min-inline-size:0;display:block;text-align:left}button{cursor:pointer;background:#17263b}.primary{background:var(--accent);color:#0c2030;border-color:transparent;font-weight:750;padding-inline:20px}button:focus-visible,input:focus-visible,svg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:#143140}
-.tools,.topline,.toggles{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tools{margin-top:12px}.topline{justify-content:space-between}.tools button,.toggles button{font-size:.9rem}.hint,.sub{font-size:.87rem}.hint{margin-top:8px}#msg{color:#ffbdc0;margin:0}#msg:not(:empty){margin-top:8px}.details{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 3px}.metric{padding:6px 7px;border-radius:8px;background:#101929;min-width:0}.metric span{display:block;font-size:.78rem;color:var(--muted)}.metric b{font-size:clamp(.79rem,2.5vw,1rem);font-variant-numeric:tabular-nums;white-space:nowrap}#cursor{font-size:.87rem;color:#d2e2fa;font-variant-numeric:tabular-nums;margin-top:12px}#chart{display:block;width:100%;height:340px;touch-action:pan-y;overflow:hidden}footer{text-align:center;color:var(--muted);font-size:.83rem;padding-bottom:8px}#empty{padding:30px;text-align:center;color:var(--muted)}[hidden]{display:none!important}
+.tools,.topline,.toggles{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tools{margin-top:12px}.topline{justify-content:space-between}.tools button,.toggles button{font-size:.9rem}.toggles{display:grid;grid-template-columns:repeat(6,max-content)}.toggles button::before{content:"";display:inline-block;width:.65em;height:.65em;border-radius:50%;background:var(--ma);margin-inline-end:.4em}.toggles button[aria-pressed=true]{border-color:var(--ma)}@media(max-width:550px){.toggles{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.toggles button{white-space:nowrap}}.hint,.sub{font-size:.87rem}.hint{margin-top:8px}#msg{color:#ffbdc0;margin:0}#msg:not(:empty){margin-top:8px}.details{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 3px}.metric{padding:6px 7px;border-radius:8px;background:#101929;min-width:0}.metric span{display:block;font-size:.78rem;color:var(--muted)}.metric b{font-size:clamp(.79rem,2.5vw,1rem);font-variant-numeric:tabular-nums;white-space:nowrap}#cursor{font-size:.87rem;color:#d2e2fa;font-variant-numeric:tabular-nums;margin-top:12px}#chart{display:block;width:100%;height:340px;touch-action:pan-y;overflow:hidden}footer{text-align:center;color:var(--muted);font-size:.83rem;padding-bottom:8px}#empty{padding:30px;text-align:center;color:var(--muted)}[hidden]{display:none!important}
 @media(max-width:640px){form{grid-template-columns:1fr 1fr;gap:8px}.ticker{grid-column:1/-1}.primary{grid-column:1/-1}#chart{height:300px}.metric{padding-inline:4px}.topline{align-items:flex-start}}
 </style></head>
 <body><main><header><div class="eyebrow">TAIWAN STOCK LAB <span class="tag">模擬資料</span></div><h1>台股日 K 線研究室</h1><p>輸入股票代號、選擇日期，查看每日價格、均線與成交量。</p></header>
@@ -17,30 +17,46 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 <button class="primary" type="submit">查詢日 K</button></form>
 <div class="tools" aria-label="快速日期區間"><button type="button" data-days="30" aria-pressed="true">近 1 個月</button><button type="button" data-days="90" aria-pressed="false">近 3 個月</button><button type="button" data-days="0" aria-pressed="false">全部範例</button></div>
 <p class="hint">試試 3293 鈊象、2330 台積電、0050 元大台灣50；樣本日期 2026/06/15–12/14。</p><p id="msg" role="alert"></p></section>
-<section aria-labelledby="symbol"><div class="topline"><div><h2 id="symbol"></h2><p id="period" class="sub" role="status"></p></div><div class="toggles" aria-label="均線"><button type="button" id="ma5" aria-pressed="true">5 日線</button><button type="button" id="ma20" aria-pressed="true">20 日線</button></div></div>
+<section aria-labelledby="symbol"><div class="topline"><div><h2 id="symbol"></h2><p id="period" class="sub" role="status"></p></div><div class="toggles" aria-label="均線"><button type="button" id="ma5" style="--ma:#ffd27f" aria-pressed="true">5 日線</button><button type="button" id="ma10" style="--ma:#76dcff" aria-pressed="false">10 日線</button><button type="button" id="ma20" style="--ma:#bca6ff" aria-pressed="true">20 日線</button><button type="button" id="ma60" style="--ma:#ff9e75" aria-pressed="false">60 日線</button><button type="button" id="ma120" style="--ma:#8ddeaa" aria-pressed="false">120 日線</button><button type="button" id="ma240" style="--ma:#f4a6dc" aria-pressed="false">240 日線</button></div></div>
 <div id="empty" hidden>這段日期沒有範例交易日，請改選日期。</div>
 <div id="plot"><div id="cursor"></div><div class="details" aria-label="所選日期開高低收與成交量">
 <div class="metric"><span>開盤</span><b id="o"></b></div><div class="metric"><span>最高</span><b id="h"></b></div><div class="metric"><span>最低</span><b id="l"></b></div><div class="metric"><span>收盤</span><b id="c"></b></div><div class="metric"><span>成交量（張）</span><b id="v"></b></div></div>
-<svg id="chart" tabindex="0" role="group" aria-label="走勢圖。按左右方向鍵選取交易日。" aria-describedby="chartHint"></svg><p id="chartHint" class="hint">點按 K 棒看當日明細。紅 K：收高於開；綠 K：收低於開。圖下方為成交量。</p></div></section>
+<svg id="chart" tabindex="0" role="group" aria-label="走勢圖。按左右方向鍵選取交易日。" aria-describedby="chartHint"></svg><p id="chartHint" class="hint">點按 K 棒看當日明細。紅 K：收高於開；綠 K：收低於開。圖下方為成交量。均線用最近 N 個交易日的收盤價計算，包含選取區間之前的模擬資料。</p></div></section>
 <footer>本頁為操作原型。價格、成交量與歷史日期均為模擬示意，未連接行情服務。</footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), iso=t=>new Date(t).toISOString().slice(0,10);
-const MIN='2026-06-15',MAX='2026-12-14',DAY=86400000;
+const MIN='2026-06-15',MAX='2026-12-14',WARMUP='2025-06-16',DAY=86400000;
+const MA=[5,10,20,60,120,240], COLORS={"5":"#ffd27f","10":"#76dcff","20":"#bca6ff","60":"#ff9e75","120":"#8ddeaa","240":"#f4a6dc"};
 const catalog=new Map([['3293',['鈊象',920,3293]],['2330',['台積電',1450,2330]],['0050',['元大台灣50',63,50]]]);
 function dataset([name,base,seed]){
+  const sampleSeed=seed;
   const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   const rows=[];let close=base;
   const n=x=>Math.round(x*100)/100;
-  for(let t=Date.parse(MIN);t<=Date.parse(MAX);t+=DAY){
+  // Generate earlier simulated closes solely for MA warm-up. Reset at MIN
+  // so the existing sample's OHLC and volume remain unchanged.
+  const first=Date.parse(MIN);
+  seed=(seed^0x5f3759df)>>>0;
+  for(let t=Date.parse(WARMUP);t<first;t+=DAY){
+    const d=new Date(t);if(!d.getUTCDay()||d.getUTCDay()===6)continue;
+    close*=.983+rand()*.034;
+    rows.push({d:iso(t),c:close});
+  }
+  const scale=base/close;
+  rows.forEach(r=>{r.c=n(r.c*scale);});
+  seed=sampleSeed;close=base;
+  for(let t=first;t<=Date.parse(MAX);t+=DAY){
     const d=new Date(t);if(!d.getUTCDay()||d.getUTCDay()===6)continue;
     const o=n(close*(.995+rand()*.01)),c=n(o*(.979+rand()*.042)),h=n(Math.max(o,c)*(1+rand()*.012)),l=n(Math.min(o,c)*(1-rand()*.012));
     rows.push({d:iso(t),o,c,h,l,v:Math.round(1800+rand()*14500+Math.abs(c-o)/o*160000)});close=c;
   }
-  rows.forEach((r,i)=>[5,20].forEach(n=>{r['m'+n]=i+1<n?null:rows.slice(i-n+1,i+1).reduce((a,b)=>a+b.c,0)/n;}));
+  const prefix=[0];
+  rows.forEach(r=>prefix.push(prefix[prefix.length-1]+r.c));
+  rows.forEach((r,i)=>MA.forEach(n=>{r['m'+n]=i+1<n?null:(prefix[i+1]-prefix[i+1-n])/n;}));
   return rows;
 }
-const chart=$('chart'), prefs={5:true,20:true};
+const chart=$('chart'), prefs=Object.fromEntries(MA.map(n=>[n,n===5||n===20]));
 let view=[],active=0,dims;
 const fmt=new Intl.NumberFormat('zh-TW',{maximumFractionDigits:2,minimumFractionDigits:2}), integer=new Intl.NumberFormat('zh-TW');
 function sel(i){
@@ -56,7 +72,7 @@ function draw(){
   if(!view.length)return;
   const W=Math.max(200,chart.clientWidth),H=Math.max(255,chart.clientHeight),left=W<460?57:69,right=9,top=14,priceEnd=H-96,volTop=H-70,volEnd=H-26,step=(W-left-right)/view.length;
   dims={left,step};
-  const visible=view.flatMap(r=>[r.h,r.l,...[5,20].map(n=>prefs[n]?r['m'+n]:null).filter(x=>x!=null)]);
+  const visible=view.flatMap(r=>[r.h,r.l,...MA.map(n=>prefs[n]?r['m'+n]:null).filter(x=>x!=null)]);
   let low=Math.min(...visible),hi=Math.max(...visible),pad=(hi-low)*.09||1;low-=pad;hi+=pad;
   const y=p=>top+(hi-p)/(hi-low)*(priceEnd-top),x=i=>left+(i+.5)*step,vmax=Math.max(...view.map(r=>r.v)),csize=Math.max(1,Math.min(13,step*.66));
   const add=(t,a,txt='')=>'<'+t+' '+Object.entries(a).map(([k,v])=>k+'="'+v+'"').join(' ')+'>'+txt+'</'+t+'>';
@@ -70,11 +86,13 @@ function draw(){
     const cx=x(i),yy=Math.min(y(r.o),y(r.c)),tone=r.c>r.o?'#ff656f':r.c<r.o?'#4acf94':'#b8c6d7',height=r.v/vmax*(volEnd-volTop);
     s+=line(cx,y(r.h),cx,y(r.l),tone)+add('rect',{x:cx-csize/2,y:yy,width:csize,height:Math.max(1,Math.abs(y(r.o)-y(r.c))),fill:tone})+add('rect',{x:cx-csize/2,y:volEnd-height,width:csize,height,fill:tone,opacity:.62});
   });
-  [5,20].forEach(n=>{
-    const fill=n===5?'#ffd27f':'#bca6ff';
+  MA.forEach(n=>{
+    if(!prefs[n])return;
+    const fill=COLORS[n];
     let path='';
     view.forEach((r,i)=>{const val=r['m'+n]; if(val!=null)path+=(path?' L ':'M ')+x(i)+' '+y(val);});
-    if(prefs[n]&&path)s+=add('path',{d:path,fill:'none',stroke:fill,'stroke-width':1.6});
+    if(view.length===1&&view[0]['m'+n]!=null)s+=add('circle',{cx:x(0),cy:y(view[0]['m'+n]),r:3,fill,'data-ma':n});
+    else if(path)s+=add('path',{d:path,fill:'none',stroke:fill,'stroke-width':1.6,'data-ma':n});
   });
   const count=Math.min(view.length,W<460?3:5);
   for(let j=0;j<count;j++){const i=count===1?0:Math.round(j*(view.length-1)/(count-1));const minx=left+16,maxx=W-right-17;s+=label(Math.max(minx,Math.min(maxx,x(i))),H-6,view[i].d.slice(5).replace('-','/'),{'text-anchor':'middle'});}
@@ -100,7 +118,7 @@ $('query').addEventListener('submit',e=>{e.preventDefault();submit();});
 document.querySelectorAll('[data-days]').forEach(el=>el.addEventListener('click',()=>{
   const days=Number(el.dataset.days);$('start').value=days?iso(Date.parse(MAX)-days*DAY):MIN;$('end').value=MAX;submit(days);
 }));
-[5,20].forEach(n=>$('ma'+n).addEventListener('click',e=>{prefs[n]=!prefs[n];e.currentTarget.setAttribute('aria-pressed',String(prefs[n]));draw();}));
+MA.forEach(n=>$('ma'+n).addEventListener('click',e=>{prefs[n]=!prefs[n];e.currentTarget.setAttribute('aria-pressed',String(prefs[n]));draw();}));
 function pick(e){if(dims)sel(Math.floor((e.clientX-chart.getBoundingClientRect().left-dims.left)/dims.step));}
 chart.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')pick(e);});
 chart.addEventListener('click',pick);

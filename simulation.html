@@ -10,8 +10,9 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 @media(max-width:760px){form{grid-template-columns:1fr 1fr;gap:8px}.ticker,.primary{grid-column:1/-1}}
 @media(max-width:640px){.details{grid-template-columns:repeat(4,minmax(0,1fr))}.metric:last-child{grid-column:1/-1;display:flex;gap:8px;align-items:baseline}#chart{height:300px}.metric{padding-inline:4px}.topline{align-items:flex-start}}
 .site-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.site-nav a{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:6px 12px;color:var(--accent);font-size:.9rem;text-decoration:none}.site-nav a:hover,.site-nav a[aria-current=page]{border-color:var(--accent);background:#143140}.site-nav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.paper-form{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;margin:12px 0}.paper-form select{width:100%;margin-top:4px;min-height:44px;border:1px solid #394c68;border-radius:9px;color:var(--text);background:#0e1727;font:inherit;padding:7px 10px}.paper-form .primary{grid-column:1/-1;justify-self:start}.paper-form .capital{grid-column:1/-1}.paper-form .capital input{max-width:260px}.paper-form button:disabled{opacity:.5;cursor:not-allowed}.paper-metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}.paper-metrics .metric:last-child{display:block;grid-column:auto}.paper-metrics b{white-space:normal;overflow-wrap:anywhere}.paper-table-wrap{overflow:auto;margin:.6rem 0}.paper-table{border-collapse:collapse;min-width:665px;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}.paper-table th,.paper-table td{border-bottom:1px solid var(--line);text-align:right;padding:8px 6px;white-space:nowrap}.paper-table th:first-child,.paper-table td:first-child,.paper-table th:nth-child(2),.paper-table td:nth-child(2){text-align:left}.paper-table th{color:var(--muted)}#paper-status{min-height:1.35em;color:var(--accent)}#paper-problem{color:#ffbdc0}#paper-undo{font-size:.88rem}#paper-undo:disabled{opacity:.5;cursor:not-allowed}@media(max-width:520px){.paper-metrics{grid-template-columns:1fr 1fr}.paper-form{grid-template-columns:1fr 1fr}.paper-form label:first-of-type{grid-column:1/-1}}
 </style></head>
-<body><main><nav class="site-nav" aria-label="網站頁面"><a href="./">日 K 研究室</a><a href="./simulation.html" aria-current="page">模擬交易</a></nav><header><div class="eyebrow">TAIWAN STOCK LAB <span class="tag">證交所盤後資料</span></div><h1>模擬交易</h1><p>輸入股票代號、選擇日期，查看每日價格、均線與成交量。這一版先提供行情查詢，尚未開放模擬下單。</p></header>
+<body><main><nav class="site-nav" aria-label="網站頁面"><a href="./">日 K 研究室</a><a href="./simulation.html" aria-current="page">模擬交易</a></nav><header><div class="eyebrow">TAIWAN STOCK LAB <span class="tag">證交所盤後資料</span></div><h1>模擬交易</h1><p>輸入股票代號、選擇日期，查看每日價格、均線與成交量。用虛擬資金練習買賣，不會送單給券商。</p></header>
 <section aria-label="查詢條件"><form id="query" novalidate>
 <label class="ticker">股票代號<input id="ticker" type="text" maxlength="12" value="2330" autocomplete="off" autocapitalize="characters" placeholder="例如 2317、0050"></label>
 <label>開始日期<input id="start" type="date"></label>
@@ -19,11 +20,29 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 <button class="primary" type="submit">查詢日 K</button></form>
 <div class="tools" role="group" aria-label="快速日期區間"><button type="button" data-months="1" aria-pressed="false">近 1 個月</button><button type="button" data-months="3" aria-pressed="false">近 3 個月</button><button type="button" data-months="6" aria-pressed="true">近 6 個月</button></div>
 <p class="hint">輸入上市股票或 ETF 代號（如 2317、0050）；不含上櫃、興櫃。</p><p id="msg" role="alert"></p><p id="feed" class="hint" role="status">正在讀取證交所資料…</p></section>
-<section aria-labelledby="symbol"><div class="topline"><div><h2 id="symbol"></h2><p id="period" class="sub" role="status"></p></div><div class="toggles" aria-label="均線"><button type="button" id="ma5" style="--ma:#ffd27f" aria-pressed="true">5 日線</button><button type="button" id="ma10" style="--ma:#76dcff" aria-pressed="false">10 日線</button><button type="button" id="ma20" style="--ma:#bca6ff" aria-pressed="true">20 日線</button><button type="button" id="ma60" style="--ma:#ff9e75" aria-pressed="false">60 日線</button><button type="button" id="ma120" style="--ma:#8ddeaa" aria-pressed="false">120 日線</button><button type="button" id="ma240" style="--ma:#f4a6dc" aria-pressed="false">240 日線</button></div></div>
+<section aria-labelledby="symbol"><div class="topline"><div><h2 id="symbol"></h2><p id="period" class="sub" role="status"></p></div><div class="toggles" aria-label="均線"><button type="button" id="ma5" style="--ma:#ffd27f" aria-pressed="true">5 日線</button><button type="button" id="ma10" style="--ma:#76dcff" aria-pressed="true">10 日線</button><button type="button" id="ma20" style="--ma:#bca6ff" aria-pressed="true">20 日線</button><button type="button" id="ma60" style="--ma:#ff9e75" aria-pressed="false">60 日線</button><button type="button" id="ma120" style="--ma:#8ddeaa" aria-pressed="false">120 日線</button><button type="button" id="ma240" style="--ma:#f4a6dc" aria-pressed="false">240 日線</button></div></div>
 <div id="empty" hidden>這段日期沒有交易資料，請改選日期。</div>
 <div id="plot" hidden><div id="cursor"></div><div class="details" aria-label="所選日期開高低收與成交量">
 <div class="metric"><span>開盤</span><b id="o"></b></div><div class="metric"><span>最高</span><b id="h"></b></div><div class="metric"><span>最低</span><b id="l"></b></div><div class="metric"><span>收盤</span><b id="c"></b></div><div class="metric" id="volume-detail"><span>成交股數</span><b id="v"></b></div></div>
 <svg id="chart" tabindex="0" role="group" aria-label="日 K 走勢圖。可點選日 K，或按左右方向鍵查看交易日明細。" aria-describedby="chartHint"></svg><p id="chartHint" class="hint">點選 K 棒即可查看該日的開高低收與成交量。紅 K：收高於開；綠 K：收低於開。圖表下方為成交股數。均線以最近 N 筆未還原收盤價計算，資料不足時不畫。</p></div></section>
+<section aria-labelledby="paper-title" id="paper-trading">
+<div class="topline"><div><h2 id="paper-title">模擬下單</h2><p id="paper-context" class="sub">請先載入股票日 K。</p></div><span class="tag">虛擬交易</span></div>
+<p class="hint">點選 K 棒選交易日，買賣一律按所選交易日的收盤價成交。1 張 = 1,000 股；依 Excel 的簡化算法，暫不計手續費與交易稅。</p>
+<form id="paper-order" class="paper-form" novalidate>
+<label class="capital">虛擬本金（NT$）<input id="paper-capital" type="number" min="1" max="1000000000" step="1" value="3000000" inputmode="numeric" aria-describedby="paper-capital-hint"><span id="paper-capital-hint" class="hint">各股獨立記帳，第一筆交易後鎖定本金。</span></label>
+<label>買賣方向<select id="paper-side"><option value="buy">買進</option><option value="sell">賣出</option></select></label>
+<label>當日收盤價（NT$）<input id="paper-price" type="text" readonly></label>
+<label>張數<input id="paper-lots" type="number" min="1" max="1000000" step="1" value="1" inputmode="numeric"></label>
+<button class="primary" id="paper-submit" type="submit" disabled>確認模擬下單</button></form>
+<p id="paper-problem" class="hint" role="alert"></p><p id="paper-status" class="hint" role="status"></p>
+<div class="details paper-metrics" aria-label="模擬帳戶摘要">
+<div class="metric"><span>剩餘現金</span><b id="paper-cash">—</b></div><div class="metric"><span>持股</span><b id="paper-shares">—</b></div><div class="metric"><span>帳戶淨值</span><b id="paper-equity">—</b></div><div class="metric"><span>投資報酬率</span><b id="paper-return">—</b></div></div>
+<p id="paper-mark" class="hint"></p>
+<div class="topline"><h2>成交紀錄</h2><button id="paper-undo" type="button" disabled>撤銷最後一筆</button></div>
+<p id="paper-empty" class="hint">目前沒有成交紀錄。</p>
+<div class="paper-table-wrap" id="paper-history" hidden><table class="paper-table"><thead><tr><th scope="col">日期</th><th scope="col">方向</th><th scope="col">每股價格</th><th scope="col">張數</th><th scope="col">剩餘現金</th><th scope="col">持股（張）</th><th scope="col">淨值</th><th scope="col">報酬率</th></tr></thead><tbody id="paper-rows"></tbody></table></div>
+<p class="hint">紀錄只存於目前瀏覽器，不會同步或上傳。</p>
+</section>
 <footer>資料來源：<a href="https://www.twse.com.tw/zh/trading/historical/stock-day.html">臺灣證券交易所</a> · <a href="https://data.gov.tw/dataset/11549">盤後個股日成交資訊</a> · <a href="https://data.gov.tw/license">政府資料開放授權條款第 1 版</a><br>盤後資料，非即時報價。股價未做除權息或分割還原；圖表為整理後的資料。</footer></main>
 <script>
 'use strict';
@@ -149,7 +168,7 @@ function dataset(source){
   rows.forEach((r,i)=>MA.forEach(n=>{r['m'+n]=i+1<n?null:(prefix[i+1]-prefix[i+1-n])/n;}));
   return rows;
 }
-const chart=$('chart'), prefs=Object.fromEntries(MA.map(n=>[n,n===5||n===20]));
+const chart=$('chart'), prefs=Object.fromEntries(MA.map(n=>[n,n===5||n===10||n===20]));
 let view=[],active=0,dims;
 const fmt=new Intl.NumberFormat('zh-TW',{maximumFractionDigits:2,minimumFractionDigits:2}), integer=new Intl.NumberFormat('zh-TW');
 function sel(i){
@@ -157,6 +176,7 @@ function sel(i){
   active=Math.max(0,Math.min(view.length-1,i));
   const r=view[active];
   $('cursor').textContent=r.d.replaceAll('-','/')+' ｜ '+(active+1)+' / '+view.length+' 根';
+  syncPaper();
   for(const k of ['o','h','l','c','v']) $(k).textContent=k==='v'?(r.v===null?'—':integer.format(r.v)):fmt.format(r[k]);
 
 }
@@ -238,6 +258,7 @@ function paint(spec,status,updateFields=true){
   $('plot').hidden=!view.length;
   $('empty').hidden=Boolean(view.length)||!spec.done;
   draw();
+  if(!view.length)syncPaper();
 }
 async function query(range=selectedRange){
   const code=codeValue($('ticker').value),today=cutoff(),a=$('start').value,b=$('end').value;
@@ -329,5 +350,139 @@ function pick(e){
 }
 chart.addEventListener('click',pick);
 chart.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();sel(e.key==='Home'?0:e.key==='End'?view.length-1:active+(e.key==='ArrowLeft'?-1:1));}});
+
+const PAPER_DEFAULT=3000000, PAPER_MAX_CAPITAL=1000000000, PAPER_MAX_LOTS=1000000, PAPER_MAX_PRICE=100000000;
+const books=new Map();
+let paperCode=null, lastPaperBook=null, paperSaved=true;
+const currency=new Intl.NumberFormat('zh-TW',{style:'currency',currency:'TWD',maximumFractionDigits:0});
+const percent=new Intl.NumberFormat('zh-TW',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2});
+const money=cents=>currency.format(cents/100);
+const paperKey=code=>'paper:v1:'+code;
+const capitalOK=v=>Number.isSafeInteger(v)&&v>0&&v<=PAPER_MAX_CAPITAL;
+function bookTotals(book){
+  if(!capitalOK(book.capital)||!Array.isArray(book.orders)||book.orders.length>1000)throw Error('無法讀取模擬交易紀錄。');
+  let cash=book.capital*100,lots=0,last=null;
+  const history=book.orders.map(t=>{
+    if(!t||!validDate(t.day)||!['buy','sell'].includes(t.side)||!Number.isSafeInteger(t.price)||t.price<=0||t.price>PAPER_MAX_PRICE||!Number.isSafeInteger(t.lots)||t.lots<1||t.lots>PAPER_MAX_LOTS)throw Error('交易資料不正確。');
+    if(last&&t.day<last.day)throw Error('不能在最後一筆成交日之前下單。可先撤銷最後一筆。');
+    const amount=t.price*t.lots*1000;
+    if(!Number.isSafeInteger(amount))throw Error('這筆交易金額太大。');
+    if(t.side==='buy'){
+      if(amount>cash)throw Error('剩餘現金不足，請減少買進張數。');
+      cash-=amount;lots+=t.lots;
+    }else{
+      if(t.lots>lots)throw Error('持股不足，不能賣出超過庫存的張數。');
+      cash+=amount;lots-=t.lots;
+    }
+    const equity=cash+lots*t.price*1000;
+    if(!Number.isSafeInteger(equity))throw Error('帳戶金額超過可計算範圍。');
+    last=t;
+    return {t,cash,lots,equity,ret:equity/(book.capital*100)-1};
+  });
+  return {cash,lots,last,history};
+}
+function getBook(code){
+  if(books.has(code))return books.get(code);
+  let v={capital:PAPER_DEFAULT,orders:[]};
+  try{
+    const raw=localStorage.getItem(paperKey(code));
+    if(raw){const data=JSON.parse(raw);bookTotals(data);v=data;}
+  }catch{paperSaved=false;}
+  books.set(code,v);return v;
+}
+function saveBook(code,v){
+  books.set(code,v);
+  try{localStorage.setItem(paperKey(code),JSON.stringify(v));paperSaved=true;}
+  catch{paperSaved=false;}
+}
+function paperTip(msg){
+  $('paper-status').textContent=msg+(paperSaved?'':'（目前瀏覽器未保存；重新整理會遺失本次變更。）');
+}
+function syncPaper(){
+  const code=chartCode&&validCode(chartCode)?chartCode:null;
+  const bar=code?view[active]:null;
+  const sameTicker=code&&code===codeValue($('ticker').value);
+  const book=code?getBook(code):null;
+  if(paperCode!==code){
+    paperCode=code;
+    $('paper-capital').value=book?.capital??PAPER_DEFAULT;
+    $('paper-lots').value=1;
+    $('paper-problem').textContent='';
+    paperTip('');
+  }
+  $('paper-price').value=bar?fmt.format(bar.c):'';
+  $('paper-capital').readOnly=!code||Boolean(book?.orders.length);
+  $('paper-submit').disabled=!bar||!sameTicker;
+  $('paper-context').textContent=!code?'請先載入股票日 K。':!sameTicker?'請先查詢輸入的股票代號。':code+' '+(catalog.get(code)||'')+(bar?' ｜ 交易日 '+bar.d.replaceAll('-','/'):' ｜ 尚無可下單的日 K');
+  $('paper-undo').disabled=!sameTicker||!book?.orders.length;
+  if(!book)return;
+  const {cash,lots,last,history}=bookTotals(book);
+  let markDay=bar?.d??null, markPrice=bar?Math.round(bar.c*100):null, markKind='收盤';
+  if(last&&(!markDay||markDay<last.day)){
+    markDay=last.day;
+    const prior=archive.get(code)?.find(v=>v.d===markDay);
+    markPrice=prior?Math.round(prior.c*100):last.price;
+    if(!prior)markKind='成交';
+  }
+  const equity=lots?cash+lots*markPrice*1000:cash;
+  $('paper-cash').textContent=money(cash);
+  $('paper-shares').textContent=integer.format(lots)+' 張';
+  $('paper-equity').textContent=money(equity);
+  $('paper-return').textContent=percent.format(equity/(book.capital*100)-1);
+  $('paper-mark').textContent=markDay?'淨值以 '+markDay.replaceAll('-','/')+' 的'+markKind+'價 NT$'+fmt.format(markPrice/100)+' 估算。':'';
+  $('paper-empty').hidden=Boolean(history.length);
+  $('paper-history').hidden=!history.length;
+  if(lastPaperBook!==book){
+    lastPaperBook=book;
+    $('paper-rows').replaceChildren(...history.map(({t,cash,lots,equity,ret})=>{
+      const row=document.createElement('tr');
+      for(const value of [t.day.replaceAll('-','/'),t.side==='buy'?'買進':'賣出',fmt.format(t.price/100),integer.format(t.lots),money(cash),integer.format(lots),money(equity),percent.format(ret)]){
+        const td=document.createElement('td');td.textContent=value;row.append(td);
+      }
+      return row;
+    }));
+  }
+}
+$('ticker').addEventListener('input',()=>syncPaper());
+$('paper-capital').addEventListener('change',()=>{
+  if(!paperCode)return;
+  const v=getBook(paperCode),capital=Number($('paper-capital').value);
+  if(v.orders.length)return;
+  if(!capitalOK(capital)){
+    $('paper-problem').textContent='請輸入 1 至 10 億元的整數本金。';
+    $('paper-capital').value=v.capital;
+    return;
+  }
+  $('paper-problem').textContent='';
+  saveBook(paperCode,{capital,orders:[]});
+  syncPaper();paperTip('已更新虛擬本金。');
+});
+$('paper-order').addEventListener('submit',e=>{
+  e.preventDefault();$('paper-problem').textContent='';paperTip('');
+  const code=paperCode,bar=view[active];
+  if(!code||code!==codeValue($('ticker').value)||!bar)return;
+  try{
+    const v=getBook(code),capital=v.orders.length?v.capital:Number($('paper-capital').value);
+    const lots=Number($('paper-lots').value),side=$('paper-side').value;
+    if(!capitalOK(capital))throw Error('請輸入 1 至 10 億元的整數本金。');
+    if(!Number.isSafeInteger(lots)||lots<1||lots>PAPER_MAX_LOTS)throw Error('請輸入有效的整數張數。');
+    if(v.orders.length>=1000)throw Error('本股已達 1,000 筆交易上限。');
+    const trade={day:bar.d,side,price:Math.round(bar.c*100),lots};
+    const updated={capital,orders:[...v.orders,trade]};
+    bookTotals(updated);saveBook(code,updated);syncPaper();
+    paperTip(trade.day.replaceAll('-','/')+' '+(side==='buy'?'買進':'賣出')+' '+lots+' 張，以收盤價 NT$'+fmt.format(trade.price/100)+' 模擬成交。');
+  }catch(err){$('paper-problem').textContent=err.message;}
+});
+$('paper-undo').addEventListener('click',()=>{
+  if(!paperCode||paperCode!==codeValue($('ticker').value))return;
+  const book=getBook(paperCode);
+  if(!book.orders.length)return;
+  saveBook(paperCode,{capital:book.capital,orders:book.orders.slice(0,-1)});
+  $('paper-problem').textContent='';syncPaper();paperTip('已撤銷最後一筆模擬成交。');
+});
+window.addEventListener('storage',e=>{
+  if(paperCode&&e.key===paperKey(paperCode)){books.delete(paperCode);paperCode=null;syncPaper();}
+});
+
 new ResizeObserver(draw).observe(chart);loadArchive();
 </script></body></html>

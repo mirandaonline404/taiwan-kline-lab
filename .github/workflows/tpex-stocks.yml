@@ -1,0 +1,33 @@
+name: Sync TPEx stock history
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '10 9 * * 1-5'
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/tpex-stocks.yml
+permissions:
+  contents: write
+concurrency:
+  group: tpex-stocks
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 37
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read official closing reports
+        env:
+          TPEX_BACKFILL: ${{ github.event_name != 'schedule' && '1' || '0' }}
+        run: python3 scripts/tpex_stocks_sync.py
+      - name: Save archive
+        run: |
+          git add otc/
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh TPEx stock history'
+          git pull --rebase origin main
+          git push origin HEAD:main

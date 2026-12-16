@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="description" content="依交易日查閱台股盤前、盤後與個股觀察。"><title>每日台股彙整｜米蘭達日 K 研究室</title>
+<style>
+:root{color-scheme:dark;--bg:#0c111d;--surface:#141e30;--edge:#2a3950;--text:#f1f5fb;--soft:#a9b7cc;--accent:#81e8f5;--up:#ff8690;--down:#6fe0a9}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#1a3049,transparent 65%),var(--bg);color:var(--text);font:16px/1.58 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:clamp(16px,4vw,48px)}a{color:var(--accent)}.site-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}.site-nav a,select{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--edge);border-radius:9px;padding:6px 12px;text-decoration:none;background:#101929}.site-nav a:hover,.site-nav a[aria-current=page]{border-color:var(--accent);background:#143140}a:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}h1{font-size:clamp(1.8rem,5vw,3rem);margin:.08em 0 .18em;letter-spacing:-.035em}h2{font-size:1.15rem;margin:0 0 .6em}h3{font-size:1rem;margin:0}.eyebrow,.tag{font-size:.82rem;color:var(--accent);letter-spacing:.05em;font-weight:700}.muted,footer{color:var(--soft)}p{margin:.25em 0 .75em}.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin:24px 0 12px}.toolbar label{display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:var(--soft)}select{font:inherit;color:var(--text)}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.card{background:var(--surface);border:1px solid var(--edge);border-radius:14px;padding:15px;min-width:0}.value{font-size:clamp(1.15rem,3vw,1.65rem);font-weight:750;font-variant-numeric:tabular-nums}.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--soft)}.delta{font-weight:700;font-variant-numeric:tabular-nums}.card p:last-child{margin-bottom:0}.wide{grid-column:1/-1}footer{margin-top:20px;font-size:.88rem}footer a{display:inline-block;margin-right:10px}@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:510px){.columns{grid-template-columns:1fr}.card{padding:12px}}
+.vault{margin-top:14px}.vault-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}.vault-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.vault input,.vault button{font:inherit;min-height:44px;padding:7px 10px;border:1px solid var(--edge);border-radius:8px;color:var(--text);background:#101929}.vault input{width:min(100%,420px);min-width:0;flex:1 1 180px}.vault button{cursor:pointer}.vault button:focus-visible,.vault input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.vault button:disabled{opacity:.55}.vault button.primary{border-color:var(--accent);color:var(--accent)}.vault details{border-top:1px solid var(--edge);padding:.55em 0}.vault details summary{cursor:pointer;font-weight:650;color:var(--accent)}.vault pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text);margin:12px 0 6px}.vault #vault-msg{margin-top:.55em}[hidden]{display:none!important}
+</style></head>
+<body><main>
+<nav class="site-nav" aria-label="網站頁面"><a href="./">日 K 研究室</a><a href="./simulation.html">模擬交易</a><a href="./daily.html" aria-current="page">每日台股彙整</a></nav>
+<header><div class="eyebrow">米蘭達日 K 研究室</div><h1>每日台股彙整</h1><p class="muted">按交易日回看盤前、盤後、產業、技術及籌碼觀察。預設顯示最近一筆已整理的紀錄，非即時行情。</p></header>
+<div class="toolbar"><p id="report-label" class="tag" role="status"></p><label for="report-date">交易日 <select id="report-date"></select></label></div>
+<noscript><p>請啟用 JavaScript，才能切換與查看每日紀錄。</p></noscript>
+<section aria-label="主要行情" id="market" class="grid"></section>
+<section aria-label="每日摘要" id="summary" class="columns"></section>
+<section class="card vault" aria-labelledby="vault-title">
+<div class="vault-header"><h2 id="vault-title">完整投資追蹤紀錄</h2><button id="vault-lock" type="button" hidden>重新鎖定</button></div>
+<div id="vault-login"><p class="muted">公開頁不含私人內容。使用解鎖碼在本機瀏覽器解密；重新整理或關閉頁面後需再次解鎖。</p>
+<div class="vault-controls"><label for="vault-key">解鎖碼</label><input id="vault-key" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="43"><button id="vault-open" class="primary" type="button">解鎖完整版</button></div></div>
+<p id="vault-msg" class="muted" role="status"></p><div id="vault-content" hidden></div>
+</section>
+<footer>臺灣時間（UTC+8）｜漲紅、跌綠｜公開市場資料整理，非投資建議。<br><a href="https://www.twse.com.tw/zh/indices/taiex/mi-5mins-hist.html">證交所加權指數</a><a href="https://data.gov.tw/dataset/11391">櫃買指數歷史資料</a><a href="https://www.twse.com.tw/zh/trading/historical/stock-day.html">證交所個股日成交</a><a href="https://www.twse.com.tw/rwd/zh/fund/T86?date=20261215&amp;selectType=ALLBUT0999&amp;response=json">證交所 12/15 法人日報</a></footer>
+</main>
+<script type="application/json" id="report-data">{
+  "2026-12-09": {
+    "quotes": {
+      "2330": [
+        2110,
+        2135,
+        2100,
+        2120,
+        2130
+      ],
+      "TAIEX": [
+        38756.66,
+        38967.33,
+        38323.2,
+        38633.29,
+        38976.81
+      ],
+      "TPEX": [
+        303.94,
+        307,
+        298.57,
+        302.13,
+        304.39
+      ],
+      "0050": [
+        90.15,
+        91.35,
+        89.95,
+        90.45,
+        91.3
+      ]
+    },
+    "post": [
+      "加權指數收 38,633.29 點，跌 0.88%；櫃買指數收 302.13 點，跌 0.74%。"
+    ],
+    "sectors": [
+      "台積電收 2,120.00 元，跌 0.47%；元大台灣50 收 90.45 元，跌 0.93%。兩者表現不代表整個族群。"
+    ],
+    "technical": [
+      "加權收在 5 日均線（39,900.59 點）下方；櫃買收在 5 日均線（309.89 點）下方。"
+    ]
+  },
+  "2026-12-10": {
+    "quotes": {
+      "2330": [
+        2160,
+        2160,
+        2110,
+        2110,
+        2120
+      ],
+      "TAIEX": [
+        39108.59,
+        39600.83,
+        38738.29,
+        38880.12,
+        38633.29
+      ],
+      "TPEX": [
+        305.22,
+        313.83,
+        305.22,
+        310.27,
+        302.13
+      ],
+      "0050": [
+        92.75,
+        92.75,
+        90.65,
+        91.1,
+        90.45
+      ]
+    },
+    "post": [
+      "加權指數收 38,880.12 點，漲 0.64%；櫃買指數收 310.27 點，漲 2.69%。"
+    ],
+    "sectors": [
+      "台積電收 2,110.00 元，跌 0.47%；元大台灣50 收 91.10 元，漲 0.72%。兩者表現不代表整個族群。"
+    ],
+    "technical": [
+      "加權收在 5 日均線（39,267.99 點）下方；櫃買收在 5 日均線（306.96 點）上方。"
+    ]
+  },
+  "2026-12-11": {
+    "quotes": {
+      "2330": [
+        2010,
+        2035,
+        2000,
+        2010,
+        2110
+      ],
+      "TAIEX": [
+        37758.85,
+        37758.85,
+        36743.82,
+        36814.39,
+        38880.12
+      ],
+      "TPEX": [
+        306.38,
+        306.38,
+        289.47,
+        290.7,
+        310.27
+      ],
+      "0050": [
+        87.45,
+        87.65,
+        85.7,
+        86.15,
+        91.1
+      ]
+    },
+    "post": [
+      "加權指數收 36,814.39 點，跌 5.31%；櫃買指數收 290.70 點，跌 6.31%。"
+    ],
+    "sectors": [
+      "台積電收 2,010.00 元，跌 4.74%；元大台灣50 收 86.15 元，跌 5.43%。兩者表現不代表整個族群。"
+    ],
+    "technical": [
+      "加權收在 5 日均線（38,438.18 點）下方；櫃買收在 5 日均線（301.52 點）下方。"
+    ]
+  },
+  "2026-12-14": {
+    "quotes": {
+      "2330": [
+        2045,
+        2080,
+        2030,
+        2050,
+        2010
+      ],
+      "TAIEX": [
+        37321.96,
+        37811.58,
+        36908.37,
+        37028.17,
+        36814.39
+      ],
+      "TPEX": [
+        291.55,
+        294.94,
+        286.63,
+        286.98,
+        290.7
+      ],
+      "0050": [
+        87.7,
+        88.7,
+        86.75,
+        87.05,
+        86.15
+      ]
+    },
+    "post": [
+      "加權指數收 37,028.17 點，漲 0.58%；櫃買指數收 286.98 點，跌 1.28%。"
+    ],
+    "sectors": [
+      "台積電收 2,050.00 元，漲 1.99%；元大台灣50 收 87.05 元，漲 1.04%。兩者表現不代表整個族群。"
+    ],
+    "technical": [
+      "加權收在 5 日均線（38,066.56 點）下方；櫃買收在 5 日均線（298.89 點）下方。"
+    ]
+  },
+  "2026-12-15": {
+    "quotes": {
+      "2330": [
+        2000,
+        2015,
+        1995,
+        2000,
+        2050
+      ],
+      "TAIEX": [
+        36560.97,
+        36694.53,
+        35980.87,
+        36102.06,
+        37028.17
+      ],
+      "TPEX": [
+        285.56,
+        289.05,
+        276.49,
+        280.77,
+        286.98
+      ],
+      "0050": [
+        86,
+        86.05,
+        84.65,
+        85,
+        87.05
+      ]
+    },
+    "post": [
+      "加權指數收 36,102.06 點，跌 2.50%；櫃買指數收 280.77 點，跌 2.16%。",
+      "加權與櫃買的盤中低點均低於前一交易日。"
+    ],
+    "sectors": [
+      "台積電收 2,000.00 元，跌 2.44%；元大台灣50 收 85.00 元，跌 2.35%。兩者表現不代表整個族群。"
+    ],
+    "technical": [
+      "加權收在 5 日均線（37,491.61 點）下方；櫃買收在 5 日均線（294.17 點）下方。"
+    ],
+    "flows": [
+      "依證交所 12/15 三大法人日報，外陸資（不含外資自營商）賣超台積電 9,501,813 股；買超南亞科 1,173,931 股、欣興 1,954,529 股。這是單日數據，不代表連續趨勢。"
+    ]
+  }
+}</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('report-data').textContent), select=document.getElementById('report-date');
+const days=Object.keys(data).sort().reverse();
+const names={'TAIEX':'加權指數','TPEX':'櫃買指數','2330':'2330 台積電','0050':'0050 元大台灣50'};
+const fmt=new Intl.NumberFormat('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2});
+const signed=new Intl.NumberFormat('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:'exceptZero'});
+function el(tag,txt,cls){const e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;return e}
+function panel(title,lines){const a=el('article',null,'card');a.append(el('h2',title),...lines.map(s=>el('p',s)));return a}
+function quote(code,row){
+  const a=el('article',null,'card');a.append(el('h3',names[code]));
+  if(!row){a.append(el('p','當日數據待確認','muted'));return a}
+  const [,high,low,close,prior]=row, diff=close-prior, rate=prior>0?diff/prior*100:null;
+  a.append(el('div',fmt.format(close),'value'),el('p',rate===null?'無前收可比較':signed.format(diff)+'（'+signed.format(rate)+'%）','delta '+(diff>0?'up':diff<0?'down':'flat')),el('p','區間 '+fmt.format(low)+' ～ '+fmt.format(high),'muted'));
+  return a
+}
+function render(d){
+  const r=data[d];if(!r)return;
+  document.getElementById('report-label').textContent=d.replaceAll('-','/')+(d===days[0]?' · 最新彙整':' · 歷史紀錄');
+  document.getElementById('market').replaceChildren(...Object.keys(names).sort((a,b)=>['TAIEX','TPEX','2330','0050'].indexOf(a)-['TAIEX','TPEX','2330','0050'].indexOf(b)).map(k=>quote(k,r.quotes[k])));
+  document.getElementById('summary').replaceChildren(...[
+    ['盤前摘要',r.pre||['本交易日尚無可公開的盤前摘要。']], ['盤後摘要',r.post||['本交易日尚無可公開的盤後摘要。']],
+    ['產業與個股',r.sectors||['尚無可公開且已核實的產業摘要。']], ['技術面',r.technical||['尚無可公開且已核實的技術面摘要。']],
+    ['籌碼面',r.flows||['當日法人買賣超待核對，暫不列入判讀。']]
+  ].map(([title,lines])=>panel(title,lines)));
+}
+for(const d of days){const o=el('option',d.replaceAll('-','/'));o.value=d;select.append(o)}
+select.addEventListener('change',()=>render(select.value));
+if(days.length)render(days[0]);
+
+const field=document.getElementById('vault-key'), unlock=document.getElementById('vault-open'), lock=document.getElementById('vault-lock'), pane=document.getElementById('vault-content');
+const login=document.getElementById('vault-login'), info=document.getElementById('vault-msg');
+const aad=new TextEncoder().encode('miranda-daily-v1');
+const decode=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
+let vaultEpoch=0;
+function closeVault(){
+  vaultEpoch++;
+  pane.replaceChildren();pane.hidden=true;login.hidden=false;lock.hidden=true;unlock.disabled=false;field.value='';info.textContent='';
+}
+function showArchive(raw){
+  const sections=raw.replaceAll('\r\n','\n').split(/(?=^#{2,3} )/m);
+  const blocks=sections.filter(s=>s.trim()).map(s=>{
+    const i=s.indexOf('\n'), header=s.slice(0,i).match(/^#{2,3} (.+)$/);
+    if(!header)return el('pre',s.trim());
+    const box=el('details');box.append(el('summary',header[1]),el('pre',s.slice(i+1).trim()));
+    if(header[1].includes('盤後')||header[1].includes('盤前'))box.open=true;
+    return box
+  });
+  pane.replaceChildren(el('p','歷史來源全文，保留原有日期及查證註記。以頁面所列官方數據為優先；兩者有差異時，不覆蓋原始紀錄。','muted'),...blocks);
+}
+async function openVault(){
+  if(unlock.disabled)return;
+  let code=field.value.trim();
+  if(!/^[A-Za-z0-9_-]{43}$/.test(code)){info.textContent='請貼上完整解鎖碼。';return}
+  if(!window.isSecureContext||!crypto.subtle){info.textContent='請用 HTTPS 與支援解密的瀏覽器開啟。';return}
+  const ticket=++vaultEpoch;field.value='';unlock.disabled=true;info.textContent='正在解密…';
+  try{
+    const response=await fetch('./daily-private.enc.json',{cache:'no-cache'});
+    if(!response.ok)throw Error('下載失敗');
+    const box=await response.json();
+    if(box.version!==1)throw Error('格式不符');
+    const key=await crypto.subtle.importKey('raw',decode(code),{name:'AES-GCM'},false,['decrypt']);code='';
+    const plaintext=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(box.iv),additionalData:aad,tagLength:128},key,decode(box.ciphertext));
+    if(ticket!==vaultEpoch)return;
+    showArchive(new TextDecoder('utf-8',{fatal:true}).decode(plaintext));
+    pane.hidden=false;login.hidden=true;lock.hidden=false;info.textContent='完整版已解鎖。';lock.focus();
+  }catch{if(ticket===vaultEpoch)info.textContent='無法解鎖。請核對解鎖碼，或稍後重試。'}
+  finally{code='';if(ticket===vaultEpoch)unlock.disabled=false}
+}
+unlock.addEventListener('click',openVault);field.addEventListener('keydown',e=>{if(e.key==='Enter')openVault()});
+lock.addEventListener('click',()=>{closeVault();field.focus()});window.addEventListener('pagehide',closeVault);
+</script></body></html>

@@ -16,7 +16,7 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 #query{grid-template-columns:repeat(2,minmax(0,240px)) auto;justify-content:start}@media(max-width:760px){#query{grid-template-columns:repeat(2,minmax(0,1fr))}#query .ticker{grid-column:auto}}
 .buy-preview output{font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums}.buy-preview span{margin-inline-start:4px}
 </style></head>
-<body><main><nav class="site-nav" aria-label="網站頁面"><a href="./">日 K 研究室</a><a href="./simulation.html" aria-current="page">模擬交易</a></nav><header><div class="eyebrow">TAIWAN STOCK LAB <span class="tag">證交所盤後資料</span></div><h1>模擬交易</h1><p>輸入股票代號與結束日期，查看每日價格、均線與成交量。用虛擬資金練習買賣，不會送單給券商。</p></header>
+<body><main><nav class="site-nav" aria-label="網站頁面"><a href="./">日 K 研究室</a><a href="./simulation.html" aria-current="page">模擬交易</a><a href="./daily.html">每日台股彙整</a></nav><header><div class="eyebrow">TAIWAN STOCK LAB <span class="tag">證交所盤後資料</span></div><h1>模擬交易</h1><p>輸入股票代號與結束日期，查看每日價格、均線與成交量。用虛擬資金練習買賣，不會送單給券商。</p></header>
 <section aria-label="查詢條件"><form id="query" novalidate>
 <label class="ticker">股票代號<input id="ticker" type="text" maxlength="12" value="2330" autocomplete="off" autocapitalize="characters" placeholder="例如 2317、0050"></label>
 <label>結束日期<input id="end-date" type="date"></label>

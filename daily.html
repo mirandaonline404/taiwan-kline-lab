@@ -3,6 +3,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0c111d;--surface:#141e30;--edge:#2a3950;--text:#f1f5fb;--soft:#a9b7cc;--accent:#81e8f5;--up:#ff8690;--down:#6fe0a9}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#1a3049,transparent 65%),var(--bg);color:var(--text);font:16px/1.58 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:clamp(16px,4vw,48px)}a{color:var(--accent)}.site-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}.site-nav a,select{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--edge);border-radius:9px;padding:6px 12px;text-decoration:none;background:#101929}.site-nav a:hover,.site-nav a[aria-current=page]{border-color:var(--accent);background:#143140}a:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}h1{font-size:clamp(1.8rem,5vw,3rem);margin:.08em 0 .18em;letter-spacing:-.035em}h2{font-size:1.15rem;margin:0 0 .6em}h3{font-size:1rem;margin:0}.eyebrow,.tag{font-size:.82rem;color:var(--accent);letter-spacing:.05em;font-weight:700}.muted,footer{color:var(--soft)}p{margin:.25em 0 .75em}.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin:24px 0 12px}.toolbar label{display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:var(--soft)}select{font:inherit;color:var(--text)}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.card{background:var(--surface);border:1px solid var(--edge);border-radius:14px;padding:15px;min-width:0}.value{font-size:clamp(1.15rem,3vw,1.65rem);font-weight:750;font-variant-numeric:tabular-nums}.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--soft)}.delta{font-weight:700;font-variant-numeric:tabular-nums}.card p:last-child{margin-bottom:0}.wide{grid-column:1/-1}footer{margin-top:20px;font-size:.88rem}footer a{display:inline-block;margin-right:10px}@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:510px){.columns{grid-template-columns:1fr}.card{padding:12px}}
 .vault{margin-top:14px}.vault-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}.vault-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.vault input,.vault button{font:inherit;min-height:44px;padding:7px 10px;border:1px solid var(--edge);border-radius:8px;color:var(--text);background:#101929}.vault input{width:min(100%,420px);min-width:0;flex:1 1 180px}.vault button{cursor:pointer}.vault button:focus-visible,.vault input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.vault button:disabled{opacity:.55}.vault button.primary{border-color:var(--accent);color:var(--accent)}.vault details{border-top:1px solid var(--edge);padding:.55em 0}.vault details summary{cursor:pointer;font-weight:650;color:var(--accent)}.vault pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text);margin:12px 0 6px}.vault #vault-msg{margin-top:.55em}[hidden]{display:none!important}
+.archive-section{padding:.65rem .25rem}.archive-day{margin:.15rem 0 .55rem;background:#101929;border:1px solid var(--edge)!important;border-radius:10px;padding:.6rem .75rem!important}.archive-body{padding:.65rem .1rem .1rem;color:var(--text);line-height:1.72}.archive-body p{margin:0 0 .75em}.archive-body h3,.archive-body h4,.archive-body h5,.archive-body h6{font-size:1rem;margin:1em 0 .5em;color:var(--accent)}.archive-body ul,.archive-body ol{margin:.35rem 0 .85rem;padding-inline-start:1.45rem}.archive-body li+li{margin-top:.3rem}.archive-body code{overflow-wrap:anywhere}.archive-body blockquote{border-inline-start:3px solid var(--edge);color:var(--soft);padding-inline-start:.7rem;margin:.7rem 0}.archive-table{overflow:auto;margin:.45rem 0 1rem;border:1px solid var(--edge);border-radius:8px;max-width:100%}.archive-table:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.archive-table table{border-collapse:collapse;width:100%;min-width:360px;font-size:.9rem}.archive-table th,.archive-table td{text-align:start;padding:.5rem .65rem;border-bottom:1px solid var(--edge);vertical-align:top}.archive-table th{background:#1b2a40;color:var(--soft)}.archive-table tbody tr:last-child td{border-bottom:0}.archive-table td{min-width:80px}
 </style></head>
 <body><main>
 <nav class="site-nav" aria-label="網站頁面"><a href="./">日 K 研究室</a><a href="./simulation.html">模擬交易</a><a href="./daily.html" aria-current="page">每日台股彙整</a></nav>
@@ -269,16 +270,85 @@ function closeVault(){
   vaultEpoch++;
   pane.replaceChildren();pane.hidden=true;login.hidden=false;lock.hidden=true;unlock.disabled=false;field.value='';info.textContent='';
 }
+function marketInline(parent, text){
+  // Render a small, inert Markdown subset. No HTML or external loads.
+  for(const part of text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g)){
+    if(!part)continue;
+    if(part.startsWith('**')&&part.endsWith('**'))parent.append(el('strong',part.slice(2,-2)));
+    else if(part.charCodeAt(0)===96&&part.charCodeAt(part.length-1)===96)parent.append(el('code',part.slice(1,-1)));
+    else parent.append(part);
+  }
+}
+const tableCells=line=>line.trim().replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(v=>v.trim().replaceAll('\\|','|'));
+const isTableRow=line=>/^\s*\|.+\|\s*$/.test(line||'');
+function archiveBody(lines,parent){
+  for(let i=0;i<lines.length;){
+    const line=lines[i].trim();if(!line){i++;continue}
+    let n;
+    if(line.startsWith('\x60\x60\x60')){
+      const code=[];i++;
+      while(i<lines.length&&!lines[i].trim().startsWith('\x60\x60\x60'))code.push(lines[i++]);
+      if(i<lines.length)i++;
+      parent.append(el('pre',code.join('\n')));continue;
+    }
+    if(isTableRow(line)&&isTableRow(lines[i+1])&&tableCells(lines[i+1]).every(v=>/^:?-{3,}:?$/.test(v))){
+      const wrap=el('div',null,'archive-table'), table=el('table'), header=el('thead'), body=el('tbody');
+      wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','資料表，可左右捲動');
+      const addRow=(target,cells,heading)=>{
+        const tr=el('tr');
+        for(const cell of cells){
+          const c=el(heading?'th':'td');
+          if(heading)c.scope='col';
+          else if(/^[+-]\d[\d,.]*\s*%$/.test(cell))c.className=cell[0]==='+'?'up':'down';
+          marketInline(c,cell);tr.append(c);
+        }target.append(tr);
+      };
+      addRow(header,tableCells(line),true);i+=2;
+      while(isTableRow(lines[i]))addRow(body,tableCells(lines[i++]),false);
+      table.append(header,body);wrap.append(table);parent.append(wrap);continue;
+    }
+    const list=/^(?:[-*] |\d+\. )/.exec(line);
+    if(list){
+      const ordered=/^\d/.test(list[0]), rx=ordered?/^\d+\. /:/^[-*] /;
+      n=el(ordered?'ol':'ul');
+      while(i<lines.length&&rx.test(lines[i].trim())){
+        const item=el('li');marketInline(item,lines[i++].trim().replace(rx,''));n.append(item);
+      }
+    }else{
+      const sub=/^#{3,6} (.+)$/.exec(line);
+      if(sub){n=el('h'+Math.min(6,line.indexOf(' ')));marketInline(n,sub[1]);}
+      else if(line.startsWith('> ')){n=el('blockquote');marketInline(n,line.slice(2));}
+      else{n=el('p');marketInline(n,line);}
+      i++;
+    }
+    parent.append(n);
+  }
+}
 function showArchive(raw){
-  const sections=raw.replaceAll('\r\n','\n').split(/(?=^#{2,3} )/m);
-  const blocks=sections.filter(s=>s.trim()).map(s=>{
-    const i=s.indexOf('\n'), header=s.slice(0,i).match(/^#{2,3} (.+)$/);
-    if(!header)return el('pre',s.trim());
-    const box=el('details');box.append(el('summary',header[1]),el('pre',s.slice(i+1).trim()));
-    if(header[1].includes('盤後')||header[1].includes('盤前'))box.open=true;
-    return box
-  });
-  pane.replaceChildren(el('p','歷史來源全文，保留原有日期及查證註記。以頁面所列官方數據為優先；兩者有差異時，不覆蓋原始紀錄。','muted'),...blocks);
+  const clean=raw.replaceAll('\r\n','\n').replace(/^---\n[\s\S]*?\n---\n/,'');
+  const pieces=clean.split(/(?=^## )/m), blocks=[];
+  for(const piece of pieces){
+    const lines=piece.trim().split('\n'), title=lines.shift()?.match(/^## (.+)$/)?.[1];
+    if(!title||/^1[.、]\s*Dot\s*接手/i.test(title))continue;
+    const box=el('details',null,'archive-section'), heading=el('summary'), body=el('div',null,'archive-body');
+    marketInline(heading,title.replace(/^\d+[.、]\s*/,''));box.append(heading,body);
+    if(title.includes('對話時間線')){
+      box.open=true;
+      const chunks=lines.join('\n').split(/(?=^### )/m);
+      for(const chunk of chunks){
+        if(!chunk.trim())continue;
+        const content=chunk.trim().split('\n');const day=content[0].match(/^### (.+)$/)?.[1];
+        if(!day){archiveBody(content,body);continue;}
+        content.shift();
+        const detail=el('details',null,'archive-day'), label=el('summary'), articles=el('div',null,'archive-body');
+        marketInline(label,day);detail.append(label,articles);archiveBody(content,articles);body.append(detail);
+        if(!body.querySelector('details[open]')&&day.includes('盤後個股'))detail.open=true;
+      }
+    }else archiveBody(lines,body);
+    blocks.push(box);
+  }
+  if(!blocks.length)blocks.push(el('p','目前沒有可顯示的報告段落。','muted'));
+  pane.replaceChildren(el('p','歷史紀錄保留原始來源與查證註記；資料有差異時，以已核對的官方數據為準。','muted'),...blocks);
 }
 async function openVault(){
   if(unlock.disabled)return;

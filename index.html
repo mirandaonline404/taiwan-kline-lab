@@ -197,7 +197,7 @@ function sel(i,pointerY=null){
 function draw(){
   if(!view.length)return;
   const isIndex=isMarketIndex(chartCode);
-  const W=Math.max(200,chart.clientWidth),H=Math.max(255,chart.clientHeight),left=isIndex?75:W<460?57:69,right=9,top=14,priceEnd=H-(isIndex?34:96),volTop=H-70,volEnd=isIndex?priceEnd:H-26,step=(W-left-right)/view.length;
+  const W=Math.max(200,chart.clientWidth),H=Math.max(255,chart.clientHeight),left=9,right=isIndex?75:W<460?62:69,top=14,priceEnd=H-(isIndex?34:96),volTop=H-70,volEnd=isIndex?priceEnd:H-26,step=(W-left-right)/view.length;
   const visible=view.flatMap(r=>[r.h,r.l,...MA.map(n=>prefs[n]?r['m'+n]:null).filter(x=>x!=null)]);
   let low=Math.min(...visible),hi=Math.max(...visible),pad=(hi-low)*.09||1;low-=pad;hi+=pad;
   const y=p=>top+(hi-p)/(hi-low)*(priceEnd-top),x=i=>left+(i+.5)*step,vmax=Math.max(1,...view.map(r=>r.v)),csize=Math.max(.35,Math.min(13,step*.66));
@@ -207,8 +207,8 @@ function draw(){
   const label=(x,y,s,o={})=>add('text',{x,y,fill:'#a9b7cc','font-size':12,...o},s);
   let s='';
   chart.setAttribute('viewBox','0 0 '+W+' '+H);
-  for(let i=0;i<=4;i++){const p=hi-(hi-low)*i/4,y0=y(p);s+=line(left,y0,W-right,y0,'#2a3950')+label(left-6,y0+4,fmt.format(p),{'text-anchor':'end'});}
-  if(!isIndex)s+=line(left,volTop-8,W-right,volTop-8,'#2a3950')+label(0,volTop+10,'量 / '+(otcBooks.get(chartCode)?.unit||'股'));
+  for(let i=0;i<=4;i++){const p=hi-(hi-low)*i/4,y0=y(p);s+=line(left,y0,W-right,y0,'#2a3950')+label(W-right+6,y0+4,fmt.format(p),{'text-anchor':'start','data-price-tick':'true'});}
+  if(!isIndex)s+=line(left,volTop-8,W-right,volTop-8,'#2a3950')+label(W-right+6,volTop+10,'量 / '+(otcBooks.get(chartCode)?.unit||'股'));
   view.forEach((r,i)=>{
     const cx=x(i),yy=Math.min(y(r.o),y(r.c)),tone=r.c>r.o?'#ff656f':r.c<r.o?'#4acf94':'#b8c6d7',height=isIndex?0:r.v/vmax*(volEnd-volTop);
     s+=line(cx,y(r.h),cx,y(r.l),tone)+add('rect',{x:cx-csize/2,y:yy,width:csize,height:Math.max(1,Math.abs(y(r.o)-y(r.c))),fill:tone})+(isIndex?'':add('rect',{x:cx-csize/2,y:volEnd-height,width:csize,height,fill:tone,opacity:.62}));
@@ -228,8 +228,8 @@ function draw(){
     line(left,0,W-right,0,'#b3f1ff',{...dash,id:'crosshair-h'});
   const pill={rx:3,fill:'#81e8f5'};
   const pillText={fill:'#0a1b2a','font-size':11,'font-weight':700,'dominant-baseline':'middle','text-anchor':'middle'};
-  overlay+=add('rect',{...pill,id:'cross-price-box',x:1,y:0,width:left-3,height:17})+
-    add('text',{...pillText,id:'cross-price',x:(left-1)/2,y:0})+
+  overlay+=add('rect',{...pill,id:'cross-price-box',x:W-right+2,y:0,width:right-4,height:17})+
+    add('text',{...pillText,id:'cross-price',x:W-right/2,y:0})+
     add('rect',{...pill,id:'cross-date-box',x:0,y:H-21,width:92,height:20})+
     add('text',{...pillText,id:'cross-date',x:0,y:H-10.5});
   s+=add('g',{'pointer-events':'none','aria-hidden':'true'},overlay);

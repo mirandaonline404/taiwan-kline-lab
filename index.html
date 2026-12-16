@@ -19,19 +19,37 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 <label>結束日期<input id="end" type="date"></label>
 <button class="primary" type="submit">查詢日 K</button></form>
 <div class="tools" role="group" aria-label="快速區間與指數查詢"><button type="button" data-months="1" aria-pressed="false">近 1 個月</button><button type="button" data-months="3" aria-pressed="false">近 3 個月</button><button type="button" data-months="6" aria-pressed="true">近 6 個月</button><div class="index-tools"><button id="query-index" class="index-shortcut" type="button">大盤指數</button><button id="query-otc" class="index-shortcut" type="button">櫃買指數</button></div></div>
-<p class="hint">輸入上市股票或 ETF 代號（如 2317、0050）；兩個指數可按快捷鍵；個股不含上櫃、興櫃。</p><p id="msg" role="alert"></p><p id="feed" class="hint" role="status">正在讀取證交所資料…</p></section>
+<p class="hint">輸入上市股票或 ETF 代號（如 2317、0050）；兩個指數可按快捷鍵；上櫃個股會顯示本站已有的櫃買中心歷史資料（如 3293）；不含興櫃。</p><p id="msg" role="alert"></p><p id="feed" class="hint" role="status">正在讀取證交所資料…</p></section>
 <section aria-labelledby="symbol"><div class="topline"><div><h2 id="symbol"></h2><p id="period" class="sub" role="status"></p></div><div class="toggles" aria-label="均線"><button type="button" id="ma5" style="--ma:#ffd27f" aria-pressed="true">5 日線</button><button type="button" id="ma10" style="--ma:#76dcff" aria-pressed="false">10 日線</button><button type="button" id="ma20" style="--ma:#bca6ff" aria-pressed="true">20 日線</button><button type="button" id="ma60" style="--ma:#ff9e75" aria-pressed="false">60 日線</button><button type="button" id="ma120" style="--ma:#8ddeaa" aria-pressed="false">120 日線</button><button type="button" id="ma240" style="--ma:#f4a6dc" aria-pressed="false">240 日線</button></div></div>
 <div id="empty" hidden>這段日期沒有交易資料，請改選日期。</div>
 <div id="plot" hidden><div id="cursor"></div><div class="details" aria-label="所選日期開高低收與成交量">
-<div class="metric"><span>開盤</span><b id="o"></b></div><div class="metric"><span>最高</span><b id="h"></b></div><div class="metric"><span>最低</span><b id="l"></b></div><div class="metric"><span>收盤</span><b id="c"></b></div><div class="metric" id="volume-detail"><span>成交股數</span><b id="v"></b></div></div>
-<svg id="chart" tabindex="0" role="group" aria-label="日 K 走勢圖。十字線顯示日期和價位。按左右方向鍵選取交易日。" aria-describedby="chartHint"></svg><p id="chartHint" class="hint">滑鼠移動或手指點按／橫拖，即可用十字線查看日期、價位和 K 棒明細。紅 K：收高於開；綠 K：收低於開。個股圖下方為成交股數；指數使用點數，不顯示成交股數。均線以最近 N 筆未還原收盤價計算，資料不足時不畫。</p></div></section>
-<footer>資料來源：<a href="https://www.twse.com.tw/zh/trading/historical/stock-day.html">臺灣證券交易所</a> · <a href="https://data.gov.tw/dataset/11549">盤後個股日成交資訊</a> · <a href="https://data.gov.tw/dataset/11755">加權指數歷史資料</a> · <a href="https://data.gov.tw/dataset/11391">櫃買中心指數歷史資料</a> · <a href="https://data.gov.tw/license">政府資料開放授權條款第 1 版</a><br>盤後資料，非即時報價。股價未做除權息或分割還原；圖表為整理後的資料。</footer></main>
+<div class="metric"><span>開盤</span><b id="o"></b></div><div class="metric"><span>最高</span><b id="h"></b></div><div class="metric"><span>最低</span><b id="l"></b></div><div class="metric"><span>收盤</span><b id="c"></b></div><div class="metric" id="volume-detail"><span id="volume-label">成交股數</span><b id="v"></b></div></div>
+<svg id="chart" tabindex="0" role="group" aria-label="日 K 走勢圖。十字線顯示日期和價位。按左右方向鍵選取交易日。" aria-describedby="chartHint"></svg><p id="chartHint" class="hint">滑鼠移動或手指點按／橫拖，即可用十字線查看日期、價位和 K 棒明細。紅 K：收高於開；綠 K：收低於開。個股圖下方為成交量，單位以圖上標示為準；指數不顯示成交量。均線以最近 N 筆未還原收盤價計算，資料不足時不畫。</p></div></section>
+<footer>資料來源：<a href="https://www.twse.com.tw/zh/trading/historical/stock-day.html">臺灣證券交易所</a> · <a href="https://data.gov.tw/dataset/11549">盤後個股日成交資訊</a> · <a href="https://data.gov.tw/dataset/11755">加權指數歷史資料</a> · <a href="https://data.gov.tw/dataset/11391">櫃買中心指數歷史資料</a> · <a href="https://data.gov.tw/license">政府資料開放授權條款第 1 版</a><br>盤後資料，非即時報價。股價未做除權息或分割還原；圖表為整理後的資料。 · <a href="https://www.tpex.org.tw/zh-tw/mainboard/trading/info/stock-pricing.html">櫃買中心上櫃個股日成交資訊</a></footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), iso=t=>new Date(t).toISOString().slice(0,10);
 const catalog=new Map([['2330','台積電'],['0050','元大台灣50'],['TAIEX','發行量加權股價指數'],['TPEX','櫃買指數']]);
 const MA=[5,10,20,60,120,240], COLORS={"5":"#ffd27f","10":"#76dcff","20":"#bca6ff","60":"#ff9e75","120":"#8ddeaa","240":"#f4a6dc"};
 const STOCK='https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY';
+const OTC_RAW='https://raw.githubusercontent.com/mirandaonline404/taiwan-kline-lab/main/';
+const otcBooks=new Map();
+async function readOtc(code,today){
+  if(isMarketIndex(code)||!validCode(code)||seedCoverage.has(code)&&!otcBooks.has(code))return null;
+  if(otcBooks.has(code))return otcBooks.get(code);
+  for(const base of [OTC_RAW,'./']){
+    try{
+      const packet=await getJson(base+'otc/'+code+'.json');
+      if(packet?.schema!==1||packet.source!=='TPEx'||packet.code!==code||typeof packet.name!=='string'||packet.name.length>40||!['張','股'].includes(packet.unit)||!Array.isArray(packet.rows)||!packet.rows.length||packet.rows.length>3000)continue;
+      const parsed=packet.rows.map(row=>decodeRow(row));
+      if(parsed.some((row,i)=>!row||(i&&parsed[i-1].d>=row.d)))continue;
+      const data={name:packet.name,unit:packet.unit,rows:parsed.filter(r=>r.d<=today)};
+      if(!data.rows.length)continue;
+      otcBooks.set(code,data);return data;
+    }catch{}
+  }
+  return null;
+}
 const INDEX='https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST';
 const EARLIEST='2017-05-01', TPEX_START='2025-04-01', ARCHIVE_MAX_MONTHS=24;
 const TPEX_ARCHIVE='https://raw.githubusercontent.com/mirandaonline404/taiwan-kline-lab/main/tpex.json';
@@ -190,7 +208,7 @@ function draw(){
   let s='';
   chart.setAttribute('viewBox','0 0 '+W+' '+H);
   for(let i=0;i<=4;i++){const p=hi-(hi-low)*i/4,y0=y(p);s+=line(left,y0,W-right,y0,'#2a3950')+label(left-6,y0+4,fmt.format(p),{'text-anchor':'end'});}
-  if(!isIndex)s+=line(left,volTop-8,W-right,volTop-8,'#2a3950')+label(0,volTop+10,'量 / 股');
+  if(!isIndex)s+=line(left,volTop-8,W-right,volTop-8,'#2a3950')+label(0,volTop+10,'量 / '+(otcBooks.get(chartCode)?.unit||'股'));
   view.forEach((r,i)=>{
     const cx=x(i),yy=Math.min(y(r.o),y(r.c)),tone=r.c>r.o?'#ff656f':r.c<r.o?'#4acf94':'#b8c6d7',height=isIndex?0:r.v/vmax*(volEnd-volTop);
     s+=line(cx,y(r.h),cx,y(r.l),tone)+add('rect',{x:cx-csize/2,y:yy,width:csize,height:Math.max(1,Math.abs(y(r.o)-y(r.c))),fill:tone})+(isIndex?'':add('rect',{x:cx-csize/2,y:volEnd-height,width:csize,height,fill:tone,opacity:.62}));
@@ -262,13 +280,14 @@ function paint(spec,status,updateFields=true){
   $('period').textContent=a.replaceAll('-','/')+' – '+b.replaceAll('-','/')+' ・ '+view.length+' 根'+(isMarketIndex(spec.code)?'（點）':'');
   $('feed').textContent=(bounded.length?'最新已載入交易日：'+bounded.at(-1).d.replaceAll('-','/')+' ｜ ':'')+status;
   $('volume-detail').hidden=isMarketIndex(spec.code);
+  $('volume-label').textContent='成交'+(otcBooks.get(spec.code)?.unit==='張'?'張數':'股數');
   $('plot').hidden=!view.length;
   $('empty').hidden=Boolean(view.length)||!spec.done;
   draw();
 }
 async function query(range=selectedRange){
   const code=codeValue($('ticker').value),today=cutoff(),a=$('start').value,b=$('end').value;
-  if(!validCode(code)){$('msg').textContent='請輸入上市股票／ETF 代號（例如 2317、0050），或使用大盤／櫃買快捷按鈕。';return;}
+  if(!validCode(code)){$('msg').textContent='請輸入上市／上櫃股票或 ETF 代號（例如 2317、3293、0050），或使用大盤／櫃買快捷按鈕。';return;}
   if(range===null&&(!validDate(a)||!validDate(b)||a>b||a<EARLIEST||b>iso(Date.now()+28800000))){
     $('msg').textContent='請選擇 2017/05/01 至今天的有效日期，開始日期不可晚於結束日期。';return;
   }
@@ -282,6 +301,18 @@ async function query(range=selectedRange){
   const target=range===null?{a,b:b<today?b:today}:{a:monthsBefore(today,range||6),b:today};
   const asked=new Set();
   try{
+    const otc=await readOtc(code,today);
+    if(spec.serial!==epoch)return;
+    if(otc){
+      catalog.set(code,otc.name);archive.set(code,otc.rows);
+      seedCoverage.set(code,[otc.rows[0].d.slice(0,7),otc.rows.at(-1).d.slice(0,7)]);
+      const {a:from,b:through}=filterRange(spec);
+      const coverage=otc.rows[0].d.replaceAll('-','/')+' ～ '+otc.rows.at(-1).d.replaceAll('-','/');
+      $('empty').textContent='這段日期沒有本站已收錄的上櫃日 K。收錄區間：'+coverage+'。';
+      spec.done=true;
+      paint(spec,'櫃買中心上櫃個股 ｜ 收錄 '+coverage+(otc.rows.some(r=>r.d>=from&&r.d<=through)?'':'；所選日期無資料'));
+      return;
+    }
     let misses=0;
     const targetMonths=range===0&&(archive.get(code)||[]).length?[today.slice(0,7)]:monthKeys(target.a<EARLIEST?EARLIEST:target.a,target.b);
     for(const m of targetMonths){
@@ -294,7 +325,7 @@ async function query(range=selectedRange){
     const bounds=filterRange(spec), rows=archive.get(code)||[];
     if(!rows.some(r=>r.d>=bounds.a&&r.d<=bounds.b)){
       spec.done=true;
-      $('empty').textContent=code==='TPEX'?'櫃買指數這段日期沒有可顯示的日 K，請改選日期。':'證交所沒有回傳這段日期的日 K。請核對代號或改選區間；上櫃、興櫃個股不在本資料源。';
+      $('empty').textContent=code==='TPEX'?'櫃買指數這段日期沒有可顯示的日 K，請改選日期。':'找不到這段日期的日 K。請核對代號與區間；尚未收錄的上櫃個股可至櫃買中心查詢。';
       paint(spec,'查無這段日期的盤後資料。');return;
     }
     if(range===0){spec.done=true;paint(spec,'顯示目前已載入的官方資料。');return;}

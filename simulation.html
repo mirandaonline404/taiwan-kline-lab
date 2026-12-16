@@ -34,7 +34,7 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 <div class="metric"><span>獲利 %</span><b id="trade-return">—</b></div>
 </div>
 <p id="sell-availability" class="hint"></p><p class="hint">僅計入已賣出的損益；獲利 % 以虛擬本金為基準。</p>
-<p id="next-range" class="hint" role="status">回放：選一個歷史日期查詢，再按 NEXT 逐根揭開後續日 K。</p>
+<p id="next-range" class="hint" role="status">回放：選歷史結束日載入約 3 個月。每按 NEXT，右側新增一根，左側移出一根。</p>
 <p id="paper-problem" class="hint" role="alert"></p><p id="paper-status" class="hint" role="status"></p>
 </div>
 <div id="empty" hidden>這段日期沒有交易資料，請改選日期。</div>
@@ -358,7 +358,7 @@ $('end-date').min=EARLIEST;
 $('end-date').max=iso(Date.now()+28800000);
 $('end-date').value=cutoff();
 $('end-date').addEventListener('input',()=>{$('next-range').textContent=REPLAY_HINT;});
-const REPLAY_HINT='回放：選一個歷史日期查詢，再按 NEXT 逐根揭開後續日 K。';
+const REPLAY_HINT='回放：選歷史結束日載入約 3 個月。每按 NEXT，右側新增一根，左側移出一根。';
 function findNextBar(rows,after,through){
   return rows.find(r=>r.d>after&&r.d<=through);
 }
@@ -392,7 +392,9 @@ $('next-window').addEventListener('click',async()=>{
     const bar=spec.otc?findNextBar(archive.get(code)||[],b,today):await nextBar(code,b,today,serial);
     if(serial!==epoch||activeSpec!==spec||$('end-date').value!==anchor||codeValue($('ticker').value)!==code)return;
     if(!bar){status.textContent=spec.otc?'櫃買資料庫目前沒有下一根日 K。':'目前沒有下一根已公布的日 K。';return;}
-    if(monthKeys(spec.a,bar.d).length>ARCHIVE_MAX_MONTHS){msg.textContent='回放已超過 24 個月，請改選較近的結束日期並重新查詢。';status.textContent=REPLAY_HINT;return;}
+    // Slide by an actual session, not by a calendar day. Keep older bars in
+    // the archive for moving averages and leave the query anchor unchanged.
+    spec.a=view[1]?.d??bar.d;
     spec.b=bar.d;spec.today=today;
     paint(spec,'已揭開下一根日 K。');
     sel(view.length-1);

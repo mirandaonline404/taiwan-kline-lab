@@ -6,7 +6,7 @@
 main{max-width:1100px;margin:auto;padding:clamp(16px,4vw,52px)}header{margin-bottom:24px}.eyebrow{font:700 .82rem/1.5 ui-monospace,monospace;letter-spacing:.11em;color:var(--accent)}h1{margin:7px 0 3px;font-size:clamp(1.6rem,4vw,2.72rem);letter-spacing:-.035em;line-height:1.12}h2{margin:0;font-size:1.15rem}p{margin:.35rem 0;color:var(--muted)}.tag{display:inline-block;padding:3px 9px;border:1px solid #665439;background:#302819;color:#ffdb97;border-radius:99px;font-size:.83rem;white-space:nowrap}
 section{margin-bottom:15px;border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:clamp(12px,2.5vw,24px)}form{display:grid;grid-template-columns:.82fr 1fr 1fr auto;gap:12px;align-items:end}
 label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit;color:var(--text);min-height:44px;border:1px solid #394c68;border-radius:9px;padding:7px 10px}input{width:100%;min-width:0;background:#0e1727;margin-top:4px}input[type=date]{min-inline-size:0;display:block;text-align:left}button{cursor:pointer;background:#17263b}.primary{background:var(--accent);color:#0c2030;border-color:transparent;font-weight:750;padding-inline:20px}button:focus-visible,input:focus-visible,svg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:#143140}
-.tools,.topline,.toggles{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tools{margin-top:12px}.topline{justify-content:space-between}.tools button,.toggles button{font-size:.9rem}.toggles{display:grid;grid-template-columns:repeat(6,max-content)}.toggles button::before{content:"";display:inline-block;width:.65em;height:.65em;border-radius:50%;background:var(--ma);margin-inline-end:.4em}.toggles button[aria-pressed=true]{border-color:var(--ma)}@media(max-width:550px){.toggles{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.toggles button{white-space:nowrap}}.hint,.sub{font-size:.87rem}.hint{margin-top:8px}#msg{color:#ffbdc0;margin:0}#msg:not(:empty){margin-top:8px}.details{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 3px}.metric{padding:6px 7px;border-radius:8px;background:#101929;min-width:0}.metric span{display:block;font-size:.78rem;color:var(--muted)}.metric b{font-size:clamp(.79rem,2.5vw,1rem);font-variant-numeric:tabular-nums;white-space:nowrap}#cursor{font-size:.87rem;color:#d2e2fa;font-variant-numeric:tabular-nums;margin-top:12px}#chart{display:block;width:100%;height:340px;touch-action:pan-y;cursor:pointer;overflow:hidden;background:#fff;border-radius:8px}footer a{color:var(--accent)}footer{text-align:center;color:var(--muted);font-size:.83rem;padding-bottom:8px}#empty{padding:30px;text-align:center;color:var(--muted)}[hidden]{display:none!important}
+.tools,.topline,.toggles{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tools{margin-top:12px}.topline{justify-content:space-between}.tools button,.toggles button{font-size:.9rem}.toggles{display:grid;grid-template-columns:repeat(6,max-content)}.toggles button::before{content:"";display:inline-block;width:.65em;height:.65em;border-radius:50%;background:var(--ma);margin-inline-end:.4em}.toggles button[aria-pressed=true]{border-color:var(--ma)}@media(max-width:550px){.toggles{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.toggles button{white-space:nowrap}}.hint,.sub{font-size:.87rem}.hint{margin-top:8px}#msg{color:#ffbdc0;margin:0}#msg:not(:empty){margin-top:8px}.details{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 3px}.metric{padding:6px 7px;border-radius:8px;background:#101929;min-width:0}.metric span{display:block;font-size:.78rem;color:var(--muted)}.metric b{font-size:clamp(.79rem,2.5vw,1rem);font-variant-numeric:tabular-nums;white-space:nowrap}#cursor{font-size:.87rem;color:#d2e2fa;font-variant-numeric:tabular-nums;margin-top:12px}#chart{display:block;width:100%;height:340px;touch-action:pan-y;cursor:crosshair;overflow:hidden;background:#fff;border-radius:8px}footer a{color:var(--accent)}footer{text-align:center;color:var(--muted);font-size:.83rem;padding-bottom:8px}#empty{padding:30px;text-align:center;color:var(--muted)}[hidden]{display:none!important}
 @media(max-width:760px){form{grid-template-columns:1fr 1fr;gap:8px}.ticker,.primary{grid-column:1/-1}}
 @media(max-width:640px){.details{grid-template-columns:repeat(4,minmax(0,1fr))}.metric:last-child{grid-column:1/-1;display:flex;gap:8px;align-items:baseline}#chart{height:300px}.metric{padding-inline:4px}.topline{align-items:flex-start}}
 .site-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.site-nav a{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:6px 12px;color:var(--accent);font-size:.9rem;text-decoration:none}.site-nav a:hover,.site-nav a[aria-current=page]{border-color:var(--accent);background:#143140}.site-nav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -40,7 +40,7 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 <div id="empty" hidden>這段日期沒有交易資料，請改選日期。</div>
 <div id="plot" hidden><div id="cursor"></div><div class="details" aria-label="所選日期開高低收與成交量">
 <div class="metric"><span>開盤</span><b id="o"></b></div><div class="metric"><span>最高</span><b id="h"></b></div><div class="metric"><span>最低</span><b id="l"></b></div><div class="metric"><span>收盤</span><b id="c"></b></div><div class="metric" id="volume-detail"><span id="volume-label">成交股數</span><b id="v"></b></div></div>
-<svg id="chart" tabindex="0" role="group" aria-label="日 K 走勢圖。可點選日 K，或按左右方向鍵查看交易日明細。" aria-describedby="chartHint"></svg><p id="chartHint" class="hint">點選 K 棒即可查看該日的開高低收與成交量。紅 K：收高於開；綠 K：收低於開。圖表下方為成交量，單位以圖上標示為準。均線以最近 N 筆未還原收盤價計算，資料不足時不畫。</p></div></section>
+<svg id="chart" tabindex="0" role="group" aria-label="日 K 走勢圖。十字線顯示日期與價位。點選 K 棒或按左右方向鍵切換模擬交易日。" aria-describedby="chartHint"></svg><p id="chartHint" class="hint">移動滑鼠或手指查看十字線；點選 K 棒才會切換模擬交易日。買賣仍以所選 K 棒的收盤價計算。紅 K：收高於開；綠 K：收低於開。圖表下方為成交量，單位以圖上標示為準。均線以最近 N 筆未還原收盤價計算，資料不足時不畫。</p></div></section>
 <section aria-labelledby="paper-title" id="paper-trading">
 <div class="topline"><div><h2 id="paper-title">模擬下單</h2><p id="paper-context" class="sub">請先載入股票日 K。</p></div><span class="tag">虛擬交易</span></div>
 <p class="hint">點選 K 棒選交易日，買賣一律按所選交易日的收盤價成交。1 張 = 1,000 股；依 Excel 的簡化算法，暫不計手續費與交易稅。</p>
@@ -208,7 +208,21 @@ function sel(i){
   $('cursor').textContent=r.d.replaceAll('-','/')+' ｜ '+(active+1)+' / '+view.length+' 根';
   syncPaper();
   for(const k of ['o','h','l','c','v']) $(k).textContent=k==='v'?(r.v===null?'—':integer.format(r.v)):fmt.format(r[k]);
-
+  drawCrosshair(active);
+}
+function drawCrosshair(i,pointerY=null){
+  const r=view[i];
+  if(!r||!$('crosshair')||!dims)return;
+  const {left,right,top,priceEnd,W,H,x,y,price}=dims;
+  const px=x(i), py=Number.isFinite(pointerY)&&pointerY>=top&&pointerY<=priceEnd?pointerY:y(r.c);
+  const set=(id,attrs)=>Object.entries(attrs).forEach(([k,v])=>$(id).setAttribute(k,v));
+  set('crosshair',{x1:px,x2:px});
+  set('crosshair-h',{y1:py,y2:py});
+  set('cross-price-box',{y:py-8.5});
+  set('cross-price',{y:py});$('cross-price').textContent=fmt.format(price(py));
+  const dx=Math.max(left+47,Math.min(W-right-47,px));
+  set('cross-date-box',{x:dx-46});
+  set('cross-date',{x:dx});$('cross-date').textContent=r.d.replaceAll('-','/');
 }
 function draw(){
   if(!view.length)return;
@@ -239,6 +253,16 @@ function draw(){
   });
   const count=Math.min(view.length,W<460?3:5);
   for(let j=0;j<count;j++){const i=count===1?0:Math.round(j*(view.length-1)/(count-1));const minx=left+16,maxx=W-right-17;s+=label(Math.max(minx,Math.min(maxx,x(i))),H-6,view[i].d.slice(5).replace('-','/'),{'text-anchor':'middle'});}
+  const dash={'stroke-dasharray':'4 3',opacity:.9};
+  let overlay=line(0,top,0,volEnd,'#526784',{...dash,id:'crosshair'})+
+    line(left,0,W-right,0,'#526784',{...dash,id:'crosshair-h'});
+  const pill={rx:3,fill:'#23415f'};
+  const pillText={fill:'#fff','font-size':11,'font-weight':700,'dominant-baseline':'middle','text-anchor':'middle'};
+  overlay+=add('rect',{...pill,id:'cross-price-box',x:W-right+2,y:0,width:right-4,height:17})+
+    add('text',{...pillText,id:'cross-price',x:W-right/2,y:0})+
+    add('rect',{...pill,id:'cross-date-box',x:0,y:H-21,width:92,height:20})+
+    add('text',{...pillText,id:'cross-date',x:0,y:H-10.5});
+  s+=add('g',{'pointer-events':'none','aria-hidden':'true'},overlay);
   chart.innerHTML=s;sel(active);
 }
 function shiftMonths(isoDay,months){
@@ -419,15 +443,23 @@ async function loadArchive(){
   if(!epoch)query();
 }
 MA.forEach(n=>$('ma'+n).addEventListener('click',e=>{prefs[n]=!prefs[n];e.currentTarget.setAttribute('aria-pressed',String(prefs[n]));draw();}));
-function pick(e){
-  if(!dims||!view.length)return;
+function chartPoint(e){
+  if(!dims||!view.length)return null;
   const box=chart.getBoundingClientRect();
-  if(!box.width||!box.height)return;
+  if(!box.width||!box.height)return null;
   const x=(e.clientX-box.left)*dims.W/box.width;
-  if(x<dims.left||x>=dims.W-dims.right)return;
-  sel(Math.floor((x-dims.left)/dims.step));
+  if(x<dims.left||x>=dims.W-dims.right)return null;
+  return {i:Math.floor((x-dims.left)/dims.step),y:(e.clientY-box.top)*dims.H/box.height};
 }
-chart.addEventListener('click',pick);
+function previewCrosshair(e){
+  const p=chartPoint(e);
+  if(p)drawCrosshair(p.i,p.y);
+  else drawCrosshair(active);
+}
+chart.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.pointerType!=='mouse')previewCrosshair(e);});
+chart.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||(e.isPrimary&&e.buttons===1))previewCrosshair(e);});
+for(const kind of ['pointerleave','pointercancel'])chart.addEventListener(kind,()=>drawCrosshair(active));
+chart.addEventListener('click',e=>{const p=chartPoint(e);if(p)sel(p.i);});
 chart.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();sel(e.key==='Home'?0:e.key==='End'?view.length-1:active+(e.key==='ArrowLeft'?-1:1));}});
 
 const PAPER_DEFAULT=3000000, PAPER_MAX_CAPITAL=1000000000, PAPER_MAX_LOTS=1000000, PAPER_MAX_PRICE=100000000;

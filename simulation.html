@@ -15,6 +15,26 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 .trade-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.trade-summary .metric{background:#17243a;padding:7px 9px}.trade-summary .metric b{white-space:normal;overflow-wrap:anywhere}.trade-summary [data-sign=positive]{color:#ff9fa7}.trade-summary [data-sign=negative]{color:#74e0aa}@media(max-width:640px){.trade-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.trade-summary .metric:last-child{display:block;grid-column:auto}}
 #query{grid-template-columns:repeat(2,minmax(0,240px)) auto;justify-content:start}@media(max-width:760px){#query{grid-template-columns:repeat(2,minmax(0,1fr))}#query .ticker{grid-column:auto}}
 .buy-preview output{font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums}.buy-preview span{margin-inline-start:4px}
+/* Phone landscape: keep the candle plot and playback controls side by side. */
+@media (orientation:landscape) and (max-width:1024px) and (max-height:560px){
+  main{padding:8px 12px}
+  #sim-workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(165px,30vw,260px);gap:7px 10px;align-items:start;padding:9px 10px}
+  #sim-workspace>.topline{grid-column:1/-1}
+  #sim-workspace>#empty{grid-column:1;grid-row:2}
+  #sim-workspace>#plot{grid-column:1;grid-row:2;display:flex;flex-direction:column;min-width:0}
+  #sim-workspace>.trade-deck{grid-column:2;grid-row:2;margin:0;padding:5px 7px;min-width:0}
+  #sim-workspace .trade-actions{position:sticky;top:4px;z-index:1;gap:5px;align-items:center;background:#101929}
+  #sim-workspace #next-window{order:-1;flex:0 0 100%;min-height:44px}
+  #sim-workspace .trade-actions button{padding-inline:7px;min-width:44px}
+  #sim-workspace .trade-lots{margin:0}
+  #sim-workspace .trade-lots input{width:58px}
+  #sim-workspace .trade-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #sim-workspace .trade-summary .metric:last-child{display:block;grid-column:auto}
+  #sim-workspace .trade-deck .sub,#sim-workspace .trade-deck .hint{margin:4px 0;font-size:.79rem}
+  #sim-workspace #chart{order:-1;height:clamp(150px,calc(100vh - 28px),245px);height:clamp(150px,calc(100dvh - 28px),245px)}
+  #sim-workspace #cursor{margin-top:4px}
+  #sim-workspace #plot>.details{margin-top:4px}
+}
 </style></head>
 <body><main><nav class="site-nav" aria-label="網站頁面"><a href="./">日 K 研究室</a><a href="./simulation.html" aria-current="page">模擬交易</a><a href="./daily.html">每日台股彙整</a></nav><header><div class="eyebrow">TAIWAN STOCK LAB <span class="tag">證交所・櫃買中心盤後資料</span></div><h1>模擬交易</h1><p>輸入股票代號與結束日期，查看每日價格、均線與成交量。用虛擬資金練習買賣，不會送單給券商。</p></header>
 <section aria-label="查詢條件"><form id="query" novalidate>
@@ -22,7 +42,7 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 <label>日期<input id="end-date" type="date"></label>
 <button class="primary" type="submit">查詢日 K</button></form>
 <p class="hint">以所選日期為結束日，往前查詢 3 個月的日 K。支援上市與上櫃股票及 ETF（例如鈊象 3293），不含興櫃；上櫃可查區間依已收錄的資料而定。</p><p id="msg" role="alert"></p><p id="feed" class="hint" role="status">正在讀取盤後資料…</p></section>
-<section aria-labelledby="symbol"><div class="topline"><div><h2 id="symbol"></h2><p id="period" class="sub" role="status"></p></div><div class="toggles" aria-label="均線"><button type="button" id="ma5" style="--ma:#ffd27f" aria-pressed="true">5 日線</button><button type="button" id="ma10" style="--ma:#76dcff" aria-pressed="true">10 日線</button><button type="button" id="ma20" style="--ma:#bca6ff" aria-pressed="true">20 日線</button><button type="button" id="ma60" style="--ma:#ff9e75" aria-pressed="false">60 日線</button><button type="button" id="ma120" style="--ma:#8ddeaa" aria-pressed="false">120 日線</button><button type="button" id="ma240" style="--ma:#f4a6dc" aria-pressed="false">240 日線</button></div></div>
+<section id="sim-workspace" aria-labelledby="symbol"><div class="topline"><div><h2 id="symbol"></h2><p id="period" class="sub" role="status"></p></div><div class="toggles" aria-label="均線"><button type="button" id="ma5" style="--ma:#ffd27f" aria-pressed="true">5 日線</button><button type="button" id="ma10" style="--ma:#76dcff" aria-pressed="true">10 日線</button><button type="button" id="ma20" style="--ma:#bca6ff" aria-pressed="true">20 日線</button><button type="button" id="ma60" style="--ma:#ff9e75" aria-pressed="false">60 日線</button><button type="button" id="ma120" style="--ma:#8ddeaa" aria-pressed="false">120 日線</button><button type="button" id="ma240" style="--ma:#f4a6dc" aria-pressed="false">240 日線</button></div></div>
 <div class="trade-deck" aria-label="回放與買賣">
 <div class="trade-actions"><button id="next-window" type="button" aria-describedby="next-range" title="揭開下一個交易日的日 K">NEXT</button><label class="trade-lots">張數<input id="paper-lots" name="lots" form="paper-order" type="number" min="0" max="1000000" step="1" value="0" inputmode="numeric" aria-describedby="buy-estimate sell-availability"></label><button id="paper-buy" type="submit" form="paper-order" name="side" value="buy" disabled>買</button><button id="paper-sell" type="submit" form="paper-order" name="side" value="sell" aria-describedby="sell-availability" disabled>賣</button><button id="paper-reset" type="button" title="只重置目前股票的模擬交易" disabled>買賣歸零</button></div>
 <p id="trade-quote" class="sub">請先載入股票日 K。</p>
@@ -227,7 +247,7 @@ function drawCrosshair(i,pointerY=null){
 function draw(){
   if(!view.length)return;
   const isIndex=isMarketIndex(chartCode);
-  const W=Math.max(200,chart.clientWidth),H=Math.max(255,chart.clientHeight),left=9,right=isIndex?75:W<460?62:69,top=14,priceEnd=H-(isIndex?34:96),volTop=H-70,volEnd=isIndex?priceEnd:H-26,step=(W-left-right)/view.length;
+  const W=Math.max(200,chart.clientWidth),H=Math.max(150,chart.clientHeight),left=9,right=isIndex?75:W<460?62:69,top=14,priceEnd=H-(isIndex?34:H<255?65:96),volTop=H-(H<255?51:70),volEnd=isIndex?priceEnd:H-26,step=(W-left-right)/view.length;
   const visible=view.flatMap(r=>[r.h,r.l,...MA.map(n=>prefs[n]?r['m'+n]:null).filter(x=>x!=null)]);
   let low=Math.min(...visible),hi=Math.max(...visible),pad=(hi-low)*.09||1;low-=pad;hi+=pad;
   const y=p=>top+(hi-p)/(hi-low)*(priceEnd-top),x=i=>left+(i+.5)*step,vmax=Math.max(1,...view.map(r=>r.v)),csize=Math.max(.35,Math.min(13,step*.66));

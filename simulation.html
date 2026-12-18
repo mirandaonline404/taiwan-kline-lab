@@ -53,7 +53,7 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 <div class="metric"><span>獲利金額（已實現）</span><b id="trade-profit">—</b></div>
 <div class="metric"><span>獲利 %</span><b id="trade-return">—</b></div>
 </div>
-<p id="sell-availability" class="hint"></p><p class="hint">僅計入已賣出的損益；獲利 % 以虛擬本金為基準。</p>
+<p id="sell-availability" class="hint"></p><p class="hint">依 FIFO（先進先出）計算已賣出的損益；獲利 % 以虛擬本金為基準。</p>
 <p id="next-range" class="hint" role="status">回放：選歷史結束日載入約 3 個月。每按 NEXT，右側新增一根，左側移出一根。</p>
 <p id="paper-problem" class="hint" role="alert"></p><p id="paper-status" class="hint" role="status"></p>
 </div>
@@ -70,7 +70,7 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 </form>
 <div class="details paper-metrics" aria-label="模擬帳戶摘要">
 <div class="metric"><span>剩餘現金</span><b id="paper-cash">—</b></div><div class="metric"><span>持股</span><b id="paper-shares">—</b></div><div class="metric"><span>持股成本</span><b id="paper-cost">—</b></div><div class="metric"><span>已實現報酬率</span><b id="paper-return">—</b></div></div>
-<p class="hint">賣出時用當時的持股平均成本計算損益；不以每日股價重估持股。</p>
+<p class="hint">賣出時依 FIFO（先進先出）扣除最早買進的庫存，以各筆原始買進成本計算損益；不以每日股價重估持股。</p>
 <div class="topline"><h2>成交紀錄</h2><button id="paper-undo" type="button" disabled>撤銷最後一筆</button></div>
 <p id="paper-empty" class="hint">目前沒有成交紀錄。</p>
 <div class="paper-table-wrap" id="paper-history" hidden><table class="paper-table"><thead><tr><th scope="col">日期</th><th scope="col">方向</th><th scope="col">每股價格</th><th scope="col">張數</th><th scope="col">剩餘現金</th><th scope="col">持股（張）</th><th scope="col">累計已實現損益</th><th scope="col">已實現報酬率</th></tr></thead><tbody id="paper-rows"></tbody></table></div>
@@ -504,6 +504,7 @@ function bookTotals(book){
   if(!capitalOK(book.capital)||!Array.isArray(book.orders)||book.orders.length>1000)throw Error('無法讀取模擬交易紀錄。');
   const initial=book.capital*100;
   let cash=initial,lots=0,last=null,cost=0,realized=0;
+  const buyLots=[]; // FIFO: remaining lots from each purchase, in execution order.
   const history=book.orders.map(t=>{
     if(!t||!validDate(t.day)||!['buy','sell'].includes(t.side)||!Number.isSafeInteger(t.price)||t.price<=0||t.price>PAPER_MAX_PRICE||!Number.isSafeInteger(t.lots)||t.lots<1||t.lots>PAPER_MAX_LOTS)throw Error('交易資料不正確。');
     if(last&&t.day<last.day)throw Error('不能在最後一筆成交日之前下單。可先撤銷最後一筆。');
@@ -512,11 +513,18 @@ function bookTotals(book){
     if(t.side==='buy'){
       if(amount>cash)throw Error('剩餘現金不足，請減少買進張數。');
       cash-=amount;lots+=t.lots;cost+=amount;
+      buyLots.push({price:t.price,lots:t.lots});
     }else{
       if(t.lots>lots)throw Error('持股不足，不能賣出超過庫存的張數。');
-      // Allocate the weighted-average cost in cents, rounding once per sale.
-      const held=BigInt(lots);
-      const soldCost=Number((BigInt(cost)*BigInt(t.lots)+held/2n)/held);
+      // Match the sale against the oldest remaining purchase lots first.
+      let remaining=t.lots,soldCost=0;
+      while(remaining>0){
+        const oldest=buyLots[0];
+        const matched=Math.min(remaining,oldest.lots);
+        soldCost+=orderAmount(oldest.price,matched);
+        oldest.lots-=matched;remaining-=matched;
+        if(oldest.lots===0)buyLots.shift();
+      }
       cash+=amount;lots-=t.lots;cost-=soldCost;realized+=amount-soldCost;
     }
     if(!Number.isSafeInteger(cash+cost)||!Number.isSafeInteger(realized))throw Error('帳戶金額超過可計算範圍。');

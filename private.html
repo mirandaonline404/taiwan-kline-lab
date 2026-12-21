@@ -17,9 +17,6 @@
  box-sizing:border-box;width:var(--eps-cell);min-width:var(--eps-cell);max-width:var(--eps-cell);
  padding:.32rem .3rem;white-space:normal;overflow-wrap:anywhere;vertical-align:middle;font-variant-numeric:tabular-nums;
 }
-#excel-panel .excel-grid :is(th,td).eps-numbered{
- width:var(--eps-leading);min-width:var(--eps-leading);max-width:var(--eps-leading);
-}
 #excel-panel .excel-grid :is(th,td):first-child{
  width:var(--eps-row);min-width:var(--eps-row);max-width:var(--eps-row);text-align:center;
 }
@@ -29,7 +26,7 @@
  #excel-panel .excel-grid :is(th,td){font-size:.8rem;padding:.26rem .22rem}
 }
 /* One ideograph plus minimal side padding and the cell border. */
-#excel-panel .excel-grid :is(th,td).eps-single{
+#excel-panel .excel-grid :is(th,td):is(.eps-single,.eps-numbered){
  width:calc(1em + 5px);min-width:calc(1em + 5px);max-width:calc(1em + 5px);
  padding-inline:2px;text-align:center;word-break:break-all;
 }

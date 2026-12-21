@@ -10,6 +10,24 @@
 #excel-panel:has(#excel-preview:not([hidden])) :is(#eps-repository-status,#excel-status){display:none}
 #excel-panel{padding:0;border:0;background:transparent}
 #excel-panel .excel-grid{max-height:min(72vh,680px)}
+/* Compact EPS table; :nth-child counts the fixed row-number column first. */
+#excel-panel .excel-grid{--eps-cell:72px;--eps-leading:60px;--eps-row:36px}
+#excel-panel .excel-grid table{width:max-content;min-width:0}
+#excel-panel .excel-grid :is(th,td){
+ box-sizing:border-box;width:var(--eps-cell);min-width:var(--eps-cell);max-width:var(--eps-cell);
+ padding:.32rem .3rem;white-space:normal;overflow-wrap:anywhere;vertical-align:middle;font-variant-numeric:tabular-nums;
+}
+#excel-panel .excel-grid :is(th,td):nth-child(n+2):nth-child(-n+6){
+ width:var(--eps-leading);min-width:var(--eps-leading);max-width:var(--eps-leading);
+}
+#excel-panel .excel-grid :is(th,td):first-child{
+ width:var(--eps-row);min-width:var(--eps-row);max-width:var(--eps-row);text-align:center;
+}
+#excel-panel .excel-grid thead th{line-height:1.22}
+@media(max-width:680px){
+ #excel-panel .excel-grid{--eps-cell:64px;--eps-leading:52px;--eps-row:32px}
+ #excel-panel .excel-grid :is(th,td){font-size:.8rem;padding:.26rem .22rem}
+}
 </style></head>
 <body><main>
 <nav class="site-nav" aria-label="網站頁面"><a href="./">日 K 研究室</a><a href="./simulation.html">模擬交易</a><a href="./daily.html">每日台股彙整</a><a href="./private.html" aria-current="page">追蹤股</a></nav>

@@ -10,14 +10,14 @@
 #excel-panel:has(#excel-preview:not([hidden])) :is(#eps-repository-status,#excel-status){display:none}
 #excel-panel{padding:0;border:0;background:transparent}
 #excel-panel .excel-grid{max-height:min(72vh,680px)}
-/* Compact EPS table; :nth-child counts the fixed row-number column first. */
+/* Compact EPS table; narrow columns are marked by their heading. */
 #excel-panel .excel-grid{--eps-cell:72px;--eps-leading:60px;--eps-row:36px}
 #excel-panel .excel-grid table{width:max-content;min-width:0}
 #excel-panel .excel-grid :is(th,td){
  box-sizing:border-box;width:var(--eps-cell);min-width:var(--eps-cell);max-width:var(--eps-cell);
  padding:.32rem .3rem;white-space:normal;overflow-wrap:anywhere;vertical-align:middle;font-variant-numeric:tabular-nums;
 }
-#excel-panel .excel-grid :is(th,td):nth-child(n+2):nth-child(-n+6){
+#excel-panel .excel-grid :is(th,td).eps-numbered{
  width:var(--eps-leading);min-width:var(--eps-leading);max-width:var(--eps-leading);
 }
 #excel-panel .excel-grid :is(th,td):first-child{
@@ -70,4 +70,4 @@
 </section>
 <footer>此頁內容僅在解鎖後顯示。</footer>
 </main>
-<script src="./private-vault-watchlist.js" defer></script></body></html>
+<script src="./private-vault-watchlist-compact.js" defer></script></body></html>

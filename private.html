@@ -28,6 +28,11 @@
  #excel-panel .excel-grid{--eps-cell:64px;--eps-leading:52px;--eps-row:32px}
  #excel-panel .excel-grid :is(th,td){font-size:.8rem;padding:.26rem .22rem}
 }
+/* One ideograph plus minimal side padding and the cell border. */
+#excel-panel .excel-grid :is(th,td).eps-single{
+ width:calc(1em + 5px);min-width:calc(1em + 5px);max-width:calc(1em + 5px);
+ padding-inline:2px;text-align:center;word-break:break-all;
+}
 </style></head>
 <body><main>
 <nav class="site-nav" aria-label="網站頁面"><a href="./">日 K 研究室</a><a href="./simulation.html">模擬交易</a><a href="./daily.html">每日台股彙整</a><a href="./private.html" aria-current="page">追蹤股</a></nav>
@@ -70,4 +75,4 @@
 </section>
 <footer>此頁內容僅在解鎖後顯示。</footer>
 </main>
-<script src="./private-vault-watchlist-compact.js" defer></script></body></html>
+<script src="./private-vault-watchlist-cellwidth.js" defer></script></body></html>

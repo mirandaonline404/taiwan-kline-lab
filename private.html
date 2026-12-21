@@ -33,7 +33,13 @@
 <label>搜尋個股或關鍵字<input type="search" id="eps-search" placeholder="股票代號、名稱等" maxlength="100" autocomplete="off"></label>
 </div>
 <p class="muted" id="eps-tip"></p>
+<div class="excel-actions">
+<button type="button" id="eps-export" hidden>產生 GitHub 加密檔</button>
+<a id="eps-download" class="excel-pick" download="eps-data.enc.json" hidden>下載 eps-data.enc.json</a>
+</div>
+<p class="muted" id="eps-transfer-status" role="status"></p>
 </section>
+<p class="muted" id="eps-repository-status" role="status"></p>
 <p class="muted excel-status" id="excel-status" role="status"></p>
 <div id="eps-pagination" class="excel-actions" hidden><button type="button" id="eps-prev">上一頁</button><span id="eps-page" role="status"></span><button type="button" id="eps-next">下一頁</button></div>
 <div class="excel-grid" id="excel-preview" role="region" aria-label="Excel 預覽，可上下左右捲動" tabindex="0" hidden></div>
@@ -41,4 +47,4 @@
 </section>
 <footer>此頁內容僅在解鎖後顯示。</footer>
 </main>
-<script src="./private-vault-eps.js" defer></script></body></html>
+<script src="./private-vault-eps-share.js" defer></script></body></html>

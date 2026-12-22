@@ -5,6 +5,7 @@ import json
 import os
 import re
 import tempfile
+import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -18,10 +19,28 @@ NUM = re.compile(r"\d+(?:\.\d+)?\Z")
 
 def fetch(endpoint, **params):
     q = urllib.parse.urlencode({**params, "response": "json"})
-    with urllib.request.urlopen(HOST + endpoint + "?" + q, timeout=35) as result:
-        if result.status != 200:
-            raise ValueError("Unexpected HTTP response")
-        return json.loads(result.read(5_000_000))
+    url = HOST + endpoint + "?" + q
+    retries = [url, url + "&_=" + str(int(time.time()))]
+    if endpoint == "otc":
+        date = dt.date.fromisoformat(params["date"].replace("/", "-"))
+        roc = f"{date.year-1911}/{date.month:02d}/{date.day:02d}"
+        legacy = "https://www.tpex.org.tw/web/stock/aftertrading/otc_quotes_no1430/stk_wn1430_result.php?"
+        retries.append(legacy + urllib.parse.urlencode({"d":roc,"l":"zh-tw","o":"json","s":"0","se":"EW"}))
+    for i,target in enumerate(retries):
+        try:
+            req = urllib.request.Request(target, headers={"User-Agent":"Mozilla/5.0", "Accept":"application/json"})
+            with urllib.request.urlopen(req, timeout=20) as result:
+                if result.status != 200:
+                    raise ValueError("Unexpected HTTP response")
+                payload = json.loads(result.read(5_000_000))
+                if endpoint == "otc" and (payload.get("stat") != "ok" or payload.get("date") != params["date"].replace("/","")):
+                    raise ValueError("Report date or status mismatch")
+                return payload
+        except (OSError, ValueError, TimeoutError) as err:
+            if i == len(retries)-1:
+                raise
+            print(f"{endpoint}: retry after {err}",flush=True)
+            time.sleep(2*(i+1))
 
 def clean(v):
     return str(v).strip().replace(",", "")
@@ -84,7 +103,8 @@ def write(p,data):
 
 def main():
     STORE.mkdir(exist_ok=True)
-    today = dt.datetime.now(ZoneInfo("Asia/Taipei")).date()
+    now = dt.datetime.now(ZoneInfo("Asia/Taipei"))
+    today = now.date()
     calendar = json.loads((ROOT/"tpex.json").read_text())
     if calendar.get("source")!="TPEx":
         raise ValueError("Unexpected trading calendar")
@@ -94,7 +114,12 @@ def main():
     done = set(json.loads(manifest.read_text())["days"]) if manifest.exists() else set()
     all_stocks = {}
     new_days = []
-    pending = [day for day in days if day not in done]
+    required_pending = [day for day in days if day not in done]
+    pending = list(required_pending)
+    # The index archive may not have been refreshed yet. Accept today's report
+    # only if the official report validates its date, status and full row count.
+    if today.weekday() < 5 and now.time() >= dt.time(15,30) and today.isoformat() not in done and today.isoformat() not in pending:
+        pending.insert(0,today.isoformat())
     limit = 150 if os.environ.get("TPEX_BACKFILL")=="1" else 35
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as workers:
         jobs = {workers.submit(daily,day):day for day in pending[:limit]}
@@ -122,7 +147,7 @@ def main():
     except Exception as e: print(f"3293: monthly refresh unavailable ({e})",flush=True)
     write(manifest,{"days":sorted({d for d in done if d>=earliest}|set(new_days))})
     print(f"Added {len(new_days)} dates across {len(all_stocks)} symbols")
-    if pending and not new_days: raise SystemExit("No pending trading day could be synced")
+    if required_pending and not new_days: raise SystemExit("No pending trading day could be synced")
 
 if __name__=="__main__":
     main()

@@ -6,20 +6,20 @@
 main{max-width:1100px;margin:auto;padding:clamp(16px,4vw,52px)}header{margin-bottom:24px}.eyebrow{font:700 .82rem/1.5 ui-monospace,monospace;letter-spacing:.11em;color:var(--accent)}h1{margin:7px 0 3px;font-size:clamp(1.6rem,4vw,2.72rem);letter-spacing:-.035em;line-height:1.12}h2{margin:0;font-size:1.15rem}p{margin:.35rem 0;color:var(--muted)}.tag{display:inline-block;padding:3px 9px;border:1px solid #665439;background:#302819;color:#ffdb97;border-radius:99px;font-size:.83rem;white-space:nowrap}
 section{margin-bottom:15px;border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:clamp(12px,2.5vw,24px)}form{display:grid;grid-template-columns:.82fr 1fr 1fr auto;gap:12px;align-items:end}
 label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit;color:var(--text);min-height:44px;border:1px solid #394c68;border-radius:9px;padding:7px 10px}input{width:100%;min-width:0;background:#0e1727;margin-top:4px}input[type=date]{min-inline-size:0;display:block;text-align:left}button{cursor:pointer;background:#17263b}.primary{background:var(--accent);color:#0c2030;border-color:transparent;font-weight:750;padding-inline:20px}button:focus-visible,input:focus-visible,svg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:#143140}
-.index-tools{display:flex;gap:8px;flex-wrap:wrap}.index-tools button{white-space:nowrap}.index-shortcut{color:var(--accent);border-color:#50748d}.index-shortcut:hover{background:#143140}
+.index-tools{display:flex;gap:8px;flex-wrap:wrap}.index-tools button{white-space:nowrap}.index-shortcut{color:var(--accent);border-color:#50748d}.index-shortcut:hover{background:#143140}.live-link{display:inline-flex;align-items:center;min-height:44px;padding:7px 10px;border:1px solid #50748d;border-radius:9px;font-size:.9rem;text-decoration:none;white-space:nowrap}.live-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tools,.topline,.toggles{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tools{margin-top:12px}.topline{justify-content:space-between}.tools button,.toggles button{font-size:.9rem}.toggles{display:grid;grid-template-columns:repeat(6,max-content)}.toggles button::before{content:"";display:inline-block;width:.65em;height:.65em;border-radius:50%;background:var(--ma);margin-inline-end:.4em}.toggles button[aria-pressed=true]{border-color:var(--ma)}@media(max-width:550px){.toggles{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.toggles button{white-space:nowrap}}.hint,.sub{font-size:.87rem}.hint{margin-top:8px}#msg{color:#ffbdc0;margin:0}#msg:not(:empty){margin-top:8px}.details{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 3px}.metric{padding:6px 7px;border-radius:8px;background:#101929;min-width:0}.metric span{display:block;font-size:.78rem;color:var(--muted)}.metric b{font-size:clamp(.79rem,2.5vw,1rem);font-variant-numeric:tabular-nums;white-space:nowrap}#cursor{font-size:.87rem;color:#d2e2fa;font-variant-numeric:tabular-nums;margin-top:12px}#chart{display:block;width:100%;height:340px;touch-action:pan-y;cursor:crosshair;overflow:hidden;background:#fff;border-radius:8px}footer a{color:var(--accent)}footer{text-align:center;color:var(--muted);font-size:.83rem;padding-bottom:8px}#empty{padding:30px;text-align:center;color:var(--muted)}[hidden]{display:none!important}
 @media(max-width:760px){form{grid-template-columns:1fr 1fr;gap:8px}.ticker,.primary{grid-column:1/-1}}
 @media(max-width:640px){.details{grid-template-columns:repeat(4,minmax(0,1fr))}.metric:last-child{grid-column:1/-1;display:flex;gap:8px;align-items:baseline}#chart{height:300px}.metric{padding-inline:4px}.topline{align-items:flex-start}}
 .site-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.site-nav a{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:6px 12px;color:var(--accent);font-size:.9rem;text-decoration:none}.site-nav a:hover,.site-nav a[aria-current=page]{border-color:var(--accent);background:#143140}.site-nav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style></head>
-<body><main><nav class="site-nav" aria-label="網站頁面"><a href="./" aria-current="page">日 K 研究室</a><a href="./simulation.html">模擬交易</a><a href="./daily.html">每日台股彙整</a><a href="./private.html">追蹤股</a></nav><header><div class="eyebrow">TAIWAN STOCK LAB <span class="tag">證交所・櫃買中心盤後資料</span></div><h1>米蘭達日 K 研究室</h1><p>輸入股票代號、選擇日期，查看每日價格、均線與成交量。</p></header>
+<body><main><nav class="site-nav" aria-label="網站頁面"><a href="./" aria-current="page">日 K 研究室</a><a href="./simulation.html">模擬交易</a><a href="./daily.html">每日台股彙整</a><a href="./private.html">追蹤股</a></nav><header><div class="eyebrow">TAIWAN STOCK LAB <span class="tag">證交所・櫃買中心官方日 K</span></div><h1>米蘭達日 K 研究室</h1><p>輸入股票代號、選擇日期，查看每日價格、均線與成交量。</p></header>
 <section aria-label="查詢條件"><form id="query" novalidate>
 <label class="ticker">股票代號<input id="ticker" type="text" maxlength="12" value="2330" autocomplete="off" autocapitalize="characters" placeholder="例如 2317、0050"></label>
 <label>開始日期<input id="start" type="date"></label>
 <label>結束日期<input id="end" type="date"></label>
 <button class="primary" type="submit">查詢日 K</button></form>
-<div class="tools" role="group" aria-label="快速區間與指數查詢"><button type="button" data-months="1" aria-pressed="false">近 1 個月</button><button type="button" data-months="3" aria-pressed="false">近 3 個月</button><button type="button" data-months="6" aria-pressed="true">近 6 個月</button><div class="index-tools"><button id="query-index" class="index-shortcut" type="button">大盤指數</button><button id="query-otc" class="index-shortcut" type="button">櫃買指數</button></div></div>
-<p class="hint">輸入上市股票或 ETF 代號（如 2317、0050）；兩個指數可按快捷鍵；上櫃個股會顯示本站已有的櫃買中心歷史資料（如 3293）；不含興櫃。</p><p id="msg" role="alert"></p><p id="feed" class="hint" role="status">正在讀取證交所資料…</p></section>
+<div class="tools" role="group" aria-label="快速區間與指數查詢"><button type="button" data-months="1" aria-pressed="false">近 1 個月</button><button type="button" data-months="3" aria-pressed="false">近 3 個月</button><button type="button" data-months="6" aria-pressed="true">近 6 個月</button><div class="index-tools"><button id="query-index" class="index-shortcut" type="button">大盤指數</button><button id="query-otc" class="index-shortcut" type="button">櫃買指數</button></div><a id="live-quote" class="index-shortcut live-link" href="https://mis.twse.com.tw/stock/index.html" target="_blank" rel="noopener noreferrer">盤中即時行情 ↗</a></div>
+<p class="hint">輸入上市股票或 ETF 代號（如 2317、0050）；兩個指數可按快捷鍵；上櫃個股會顯示本站已有的櫃買中心歷史資料（如 3293）；不含興櫃。日 K 為正式盤後資料；盤中請開啟「盤中即時行情」。重新查詢將取得最新已發布資料。</p><p id="msg" role="alert"></p><p id="feed" class="hint" role="status">正在讀取證交所資料…</p></section>
 <section aria-labelledby="symbol"><div class="topline"><div><h2 id="symbol"></h2><p id="period" class="sub" role="status"></p></div><div class="toggles" aria-label="均線"><button type="button" id="ma5" style="--ma:#ffd27f" aria-pressed="true">5 日線</button><button type="button" id="ma10" style="--ma:#76dcff" aria-pressed="false">10 日線</button><button type="button" id="ma20" style="--ma:#bca6ff" aria-pressed="true">20 日線</button><button type="button" id="ma60" style="--ma:#ff9e75" aria-pressed="false">60 日線</button><button type="button" id="ma120" style="--ma:#8ddeaa" aria-pressed="false">120 日線</button><button type="button" id="ma240" style="--ma:#f4a6dc" aria-pressed="false">240 日線</button></div></div>
 <div id="empty" hidden>這段日期沒有交易資料，請改選日期。</div>
 <div id="plot" hidden><div id="cursor"></div><div class="details" aria-label="所選日期開高低收與成交量">
@@ -36,19 +36,20 @@ const OTC_RAW='https://raw.githubusercontent.com/mirandaonline404/taiwan-kline-l
 const otcBooks=new Map();
 async function readOtc(code,today){
   if(isMarketIndex(code)||!validCode(code)||seedCoverage.has(code)&&!otcBooks.has(code))return null;
-  if(otcBooks.has(code))return otcBooks.get(code);
+  const previous=otcBooks.get(code);
   for(const base of [OTC_RAW,'./']){
     try{
-      const packet=await getJson(base+'otc/'+code+'.json');
+      const packet=await getJson(freshUrl(base+'otc/'+code+'.json'));
       if(packet?.schema!==1||packet.source!=='TPEx'||packet.code!==code||typeof packet.name!=='string'||packet.name.length>40||!['張','股'].includes(packet.unit)||!Array.isArray(packet.rows)||!packet.rows.length||packet.rows.length>3000)continue;
       const parsed=packet.rows.map(row=>decodeRow(row));
       if(parsed.some((row,i)=>!row||(i&&parsed[i-1].d>=row.d)))continue;
       const data={name:packet.name,unit:packet.unit,rows:parsed.filter(r=>r.d<=today)};
       if(!data.rows.length)continue;
+      if(previous?.rows.at(-1)?.d>data.rows.at(-1).d)continue;
       otcBooks.set(code,data);return data;
     }catch{}
   }
-  return null;
+  return previous||null;
 }
 const INDEX='https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST';
 const EARLIEST='2017-05-01', TPEX_START='2025-04-01', ARCHIVE_MAX_MONTHS=24;
@@ -57,6 +58,8 @@ const isMarketIndex=code=>code==='TAIEX'||code==='TPEX';
 const archive=new Map(), seedCoverage=new Map(), monthCache=new Map();
 let selectedRange=6,chartCode=null,epoch=0,edited=false,activeSpec=null,lastRequest=0;
 const taipei=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function calendarToday(){return iso(Date.now()+28800000);}
+function freshUrl(url){return url+(url.includes('?')?'&':'?')+'_='+Date.now();}
 function cutoff(){
   const v=Object.fromEntries(taipei.formatToParts().map(x=>[x.type,x.value]));
   const today=v.year+'-'+v.month+'-'+v.day;
@@ -119,7 +122,7 @@ function monthKeys(from,to){
 }
 async function loadTpexRows(today){
   const read=async url=>{
-    const data=await getJson(url);
+    const data=await getJson(freshUrl(url));
     if(data?.schema!==1||data.source!=='TPEx'||data.start!==TPEX_START||!Array.isArray(data.rows)||!data.rows.length)throw Error('invalid TPEx archive');
     const rows=data.rows.map(row=>decodeRow(row,true));
     if(rows.some((r,i)=>!r||r.d<TPEX_START||(i>0&&rows[i-1]?.d>=r.d)))throw Error('invalid TPEx rows');
@@ -132,11 +135,12 @@ async function fetchMonth(code,m,today,serial){
   if(serial!==epoch)return null;
   if(code==='TPEX'){
     if(m<TPEX_START.slice(0,7))return [];
-    if(!archive.has(code)){
+    if(!archive.has(code)||(m===today.slice(0,7)&&!monthCache.has(code+'/'+m))){
       const rows=await loadTpexRows(today);
       if(serial!==epoch)return null;
-      archive.set(code,rows);
-      if(rows.length)seedCoverage.set(code,[TPEX_START.slice(0,7),rows.at(-1).d.slice(0,7)]);
+      const combined=merge(archive.get(code)||[],rows);
+      archive.set(code,combined);
+      if(combined.length)seedCoverage.set(code,[TPEX_START.slice(0,7),combined.at(-1).d.slice(0,7)]);
     }
     const rows=archive.get(code).filter(r=>r.d.slice(0,7)===m);
     if(rows.length)monthCache.set(code+'/'+m,rows);
@@ -156,10 +160,11 @@ async function fetchMonth(code,m,today,serial){
     lastRequest=Date.now();
     const q=new URLSearchParams({date:m.replace('-','')+'01',response:'json'});
     if(code!=='TAIEX')q.set('stockNo',code);
-    payload=await getJson((code==='TAIEX'?INDEX:STOCK)+'?'+q);
+    const url=(code==='TAIEX'?INDEX:STOCK)+'?'+q;
+    payload=await getJson(past?url:freshUrl(url));
   }
   const result=decodeMonth(payload,code,m,today);
-  // Past archive can be reused. Current month is also reused until page reload.
+  // Past reports may be reused; current month is invalidated on each explicit query.
   if(past&&result.rows.length)try{localStorage.setItem('twse:v2:'+key,JSON.stringify({at:Date.now(),body:payload}));}catch{}
   if(result.name)catalog.set(code,result.name);
   monthCache.set(key,result.rows);
@@ -255,6 +260,7 @@ function paint(spec,status,updateFields=true){
   const {a,b}=filterRange(spec);
   if(updateFields&&!edited){$('start').value=a;$('end').value=b;}
   const prev=chartCode===spec.code?view[active]?.d:null;
+  const atEnd=active===view.length-1;
   const sameWindow=chartCode===spec.code&&activeSpec===spec;
   chartCode=spec.code;activeSpec=spec;
   // Restart moving averages at a gap in fetched months instead of averaging
@@ -274,11 +280,14 @@ function paint(spec,status,updateFields=true){
   series.push(...dataset(batch));
   view=series.filter(r=>a<=r.d&&r.d<=b);
   const prevId=view.findIndex(x=>x.d===prev);
-  active=sameWindow&&prevId>=0?prevId:view.length-1;
+  active=sameWindow&&prevId>=0&&!atEnd?prevId:view.length-1;
   if(!sameWindow)hoverY=null;
   $('symbol').textContent=spec.code+' '+(catalog.get(spec.code)||'')+' ｜ 日 K';
   $('period').textContent=a.replaceAll('-','/')+' – '+b.replaceAll('-','/')+' ・ '+view.length+' 根'+(isMarketIndex(spec.code)?'（點）':'');
-  $('feed').textContent=(bounded.length?'最新已載入交易日：'+bounded.at(-1).d.replaceAll('-','/')+' ｜ ':'')+status;
+  const latestDay=bounded.at(-1)?.d, nowDay=calendarToday();
+  const wantsToday=spec.range!==null||spec.b>=nowDay;
+  const freshness=spec.done&&wantsToday&&latestDay!==nowDay?' ｜ 今日正式日 K 尚未載入（盤中、尚未發布／同步或休市）；盤中請查即時行情。':'';
+  $('feed').textContent=(latestDay?'最新已載入交易日：'+latestDay.replaceAll('-','/')+' ｜ ':'')+status+freshness;
   $('volume-detail').hidden=isMarketIndex(spec.code);
   $('volume-label').textContent='成交'+(otcBooks.get(spec.code)?.unit==='張'?'張數':'股數');
   $('plot').hidden=!view.length;
@@ -294,6 +303,10 @@ async function query(range=selectedRange){
   if(range===null&&monthKeys(a,b).length>ARCHIVE_MAX_MONTHS){$('msg').textContent='一次最多查詢 24 個月，請縮短日期區間。';return;}
   if(code==='TPEX'&&range===null&&a<TPEX_START){$('msg').textContent='櫃買指數本站自 2025/04/01 起提供，請調整開始日期。';return;}
   const provider=code==='TPEX'?'櫃買中心':'證交所';
+  // Refresh the actual current month, including when the page stays open across sessions.
+  monthCache.delete(code+'/'+calendarToday().slice(0,7));
+  monthCache.delete(code+'/'+today.slice(0,7));
+  $('live-quote').href=code==='TAIEX'?'https://mis.twse.com.tw/stock/market/tse-market?lang=zhHant':code==='TPEX'?'https://mis.twse.com.tw/stock/market/otc-market?lang=zhHant':'https://mis.twse.com.tw/stock/index.html';
   const spec={code,today,a,b,range,serial:++epoch,done:false};
   selectedRange=range;edited=false;$('ticker').value=code;$('msg').textContent='';
   document.querySelectorAll('[data-months]').forEach(el=>el.setAttribute('aria-pressed',String(range!==null&&Number(el.dataset.months)===range)));

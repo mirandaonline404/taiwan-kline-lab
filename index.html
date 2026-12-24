@@ -18,8 +18,8 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 <label>開始日期<input id="start" type="date"></label>
 <label>結束日期<input id="end" type="date"></label>
 <button class="primary" type="submit">查詢日 K</button></form>
-<div class="tools" role="group" aria-label="快速區間與指數查詢"><button type="button" data-months="1" aria-pressed="false">近 1 個月</button><button type="button" data-months="3" aria-pressed="false">近 3 個月</button><button type="button" data-months="6" aria-pressed="true">近 6 個月</button><div class="index-tools"><button id="query-index" class="index-shortcut" type="button">大盤指數</button><button id="query-otc" class="index-shortcut" type="button">櫃買指數</button></div><a id="live-quote" class="index-shortcut live-link" href="https://mis.twse.com.tw/stock/index.html" target="_blank" rel="noopener noreferrer">盤中即時行情 ↗</a></div>
-<p class="hint">輸入上市股票或 ETF 代號（如 2317、0050）；兩個指數可按快捷鍵；上櫃個股會顯示本站已有的櫃買中心歷史資料（如 3293）；不含興櫃。日 K 為正式盤後資料；盤中請開啟「盤中即時行情」。重新查詢將取得最新已發布資料。</p><p id="msg" role="alert"></p><p id="feed" class="hint" role="status">正在讀取證交所資料…</p></section>
+<div class="tools" role="group" aria-label="快速區間與指數查詢"><button type="button" data-months="1" aria-pressed="false">近 1 個月</button><button type="button" data-months="3" aria-pressed="false">近 3 個月</button><button type="button" data-months="6" aria-pressed="true">近 6 個月</button><div class="index-tools"><button id="query-index" class="index-shortcut" type="button">大盤指數</button><button id="query-otc" class="index-shortcut" type="button">櫃買指數</button></div><a id="live-quote" class="index-shortcut live-link" href="https://mis.twse.com.tw/stock/index.html" target="_blank" rel="noopener noreferrer">證交所即時行情 ↗</a><a id="yahoo-quote" class="index-shortcut live-link" href="https://tw.stock.yahoo.com/quote/2330.TW" target="_blank" rel="noopener noreferrer">Yahoo 即時行情 ↗</a></div>
+<p class="hint">輸入上市股票或 ETF 代號（如 2317、0050）；兩個指數可按快捷鍵；上櫃個股會顯示本站已有的櫃買中心歷史資料（如 3293）；不含興櫃。日 K 為正式盤後資料；盤中可直接開啟「Yahoo 即時行情」或「證交所即時行情」。重新查詢將取得最新已發布日 K。</p><p id="msg" role="alert"></p><p id="feed" class="hint" role="status">正在讀取證交所資料…</p></section>
 <section aria-labelledby="symbol"><div class="topline"><div><h2 id="symbol"></h2><p id="period" class="sub" role="status"></p></div><div class="toggles" aria-label="均線"><button type="button" id="ma5" style="--ma:#ffd27f" aria-pressed="true">5 日線</button><button type="button" id="ma10" style="--ma:#76dcff" aria-pressed="false">10 日線</button><button type="button" id="ma20" style="--ma:#bca6ff" aria-pressed="true">20 日線</button><button type="button" id="ma60" style="--ma:#ff9e75" aria-pressed="false">60 日線</button><button type="button" id="ma120" style="--ma:#8ddeaa" aria-pressed="false">120 日線</button><button type="button" id="ma240" style="--ma:#f4a6dc" aria-pressed="false">240 日線</button></div></div>
 <div id="empty" hidden>這段日期沒有交易資料，請改選日期。</div>
 <div id="plot" hidden><div id="cursor"></div><div class="details" aria-label="所選日期開高低收與成交量">
@@ -72,6 +72,7 @@ function codeValue(raw){
   return ['大盤','加權指數','台股加權指數','臺股加權指數','發行量加權股價指數'].includes(s)?'TAIEX':s;
 }
 function validCode(code){return isMarketIndex(code)||/^\d[0-9A-Z]{3,7}$/.test(code);}
+function yahooQuote(code,otc=false){const symbol=code==='TAIEX'?'^TWII':code==='TPEX'?'^TWOII':code+(otc?'.TWO':'.TW');return 'https://tw.stock.yahoo.com/quote/'+encodeURIComponent(symbol);}
 function validDate(d){return typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&iso(d)===d;}
 function decodeRow(r,index=false){
   if(!Array.isArray(r)||r.length!==6)return null;
@@ -306,6 +307,7 @@ async function query(range=selectedRange){
   // Refresh the actual current month, including when the page stays open across sessions.
   monthCache.delete(code+'/'+calendarToday().slice(0,7));
   monthCache.delete(code+'/'+today.slice(0,7));
+  $('yahoo-quote').href=yahooQuote(code,otcBooks.has(code));
   $('live-quote').href=code==='TAIEX'?'https://mis.twse.com.tw/stock/market/tse-market?lang=zhHant':code==='TPEX'?'https://mis.twse.com.tw/stock/market/otc-market?lang=zhHant':'https://mis.twse.com.tw/stock/index.html';
   const spec={code,today,a,b,range,serial:++epoch,done:false};
   selectedRange=range;edited=false;$('ticker').value=code;$('msg').textContent='';
@@ -317,6 +319,7 @@ async function query(range=selectedRange){
     const otc=await readOtc(code,today);
     if(spec.serial!==epoch)return;
     if(otc){
+      $('yahoo-quote').href=yahooQuote(code,true);
       catalog.set(code,otc.name);archive.set(code,otc.rows);
       seedCoverage.set(code,[otc.rows[0].d.slice(0,7),otc.rows.at(-1).d.slice(0,7)]);
       const {a:from,b:through}=filterRange(spec);

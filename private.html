@@ -30,6 +30,20 @@
  width:calc(1em + 5px);min-width:calc(1em + 5px);max-width:calc(1em + 5px);
  padding-inline:2px;text-align:center;word-break:break-all;
 }
+
+/* Independent watchlist of stocks that exceeded the previous trading day's high. */
+#breakout-panel{margin:14px 0 18px;padding:12px;border:1px solid var(--edge);border-radius:12px;background:var(--surface)}
+#breakout-title{margin-bottom:4px}
+#breakout-status{font-size:.87rem;margin:.25em 0 .55em}
+.breakout-grid{max-height:min(40vh,360px);overflow:auto;border:1px solid var(--edge);border-radius:8px}
+.breakout-grid table{border-collapse:separate;border-spacing:0;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+.breakout-grid th,.breakout-grid td{padding:.38rem .55rem;border-bottom:1px solid var(--edge);text-align:left;white-space:nowrap}
+.breakout-grid th{position:sticky;top:0;background:#1b2a40;color:var(--soft);z-index:1}
+.breakout-grid :is(th,td):nth-child(n+3){text-align:right}
+.breakout-grid td:nth-child(2){white-space:normal;overflow-wrap:anywhere}
+.breakout-grid:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#breakout-panel h3{font-size:1rem}
+@media(max-width:510px){#breakout-panel{padding:8px}.breakout-grid table{font-size:.8rem}.breakout-grid th,.breakout-grid td{padding:.32rem .3rem}}
 </style></head>
 <body><main>
 <nav class="site-nav" aria-label="網站頁面"><a href="./">日 K 研究室</a><a href="./simulation.html">模擬交易</a><a href="./daily.html">每日台股彙整</a><a href="./private.html" aria-current="page">追蹤股</a></nav>
@@ -66,10 +80,16 @@
 </section>
 <p class="muted" id="eps-repository-status" role="status"></p>
 <p class="muted excel-status" id="excel-status" role="status"></p>
+<section id="breakout-panel" aria-labelledby="breakout-title" hidden>
+<h3 id="breakout-title">比上一交易日高點高</h3>
+<p id="breakout-status" class="muted" role="status"></p>
+<div id="breakout-grid" class="breakout-grid" role="region" aria-label="突破前一交易日高點的股票列表，可捲動" tabindex="0" hidden></div>
+</section>
+<h3 id="full-watchlist-title" hidden>完整追蹤股</h3>
 <div class="excel-grid" id="excel-preview" role="region" aria-label="Excel 預覽，可上下左右捲動" tabindex="0" hidden></div>
 <div id="eps-pagination" class="excel-actions" hidden><button type="button" id="eps-prev">上一頁</button><span id="eps-page" role="status"></span><button type="button" id="eps-next">下一頁</button></div>
 </section>
 </section>
 <footer>此頁內容僅在解鎖後顯示。</footer>
 </main>
-<script src="./private-vault-watchlist-cellwidth.js" defer></script></body></html>
+<script src="./private-vault-watchlist-breakouts.js" defer></script></body></html>

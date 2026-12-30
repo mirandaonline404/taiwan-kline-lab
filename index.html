@@ -57,7 +57,7 @@ const TPEX_ARCHIVE='https://raw.githubusercontent.com/mirandaonline404/taiwan-kl
 const isMarketIndex=code=>code==='TAIEX'||code==='TPEX';
 const archive=new Map(), seedCoverage=new Map(), monthCache=new Map();
 // 單次盤中查詢快照；只供第一頁圖表顯示，不寫入正式日 K 歷史。
-const INTRADAY_SNAPSHOT={"2330":{"d":"2026-12-29","asOf":"11:16","source":"Yahoo 股市人工查詢","o":2150,"h":2155,"l":2125,"c":2145},"TPEX":{"d":"2026-12-29","asOf":"11:17","source":"Yahoo 股市人工查詢","o":289.79,"h":301.09,"l":289.79,"c":301.07},"TAIEX":{"d":"2026-12-29","asOf":"11:17","source":"Yahoo 股市人工查詢","o":38230.33,"h":38928.34,"l":38116.57,"c":38877.5}};
+const INTRADAY_SNAPSHOT={"2330":{"d":"2026-12-29","asOf":"11:16","source":"Yahoo 股市人工查詢","o":2150,"h":2155,"l":2125,"c":2145},"TPEX":{"d":"2026-12-30","asOf":"10:54","source":"HiStock 人工查詢","o":300.8,"h":300.9,"l":296.8,"c":298.7},"TAIEX":{"d":"2026-12-30","asOf":"11:06","source":"HiStock 人工查詢","o":38718.55,"h":38791.93,"l":38373.31,"c":38702.06}};
 let selectedRange=6,chartCode=null,epoch=0,edited=false,activeSpec=null,lastRequest=0;
 const taipei=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function calendarToday(){return iso(Date.now()+28800000);}

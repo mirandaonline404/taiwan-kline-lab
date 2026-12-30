@@ -22,17 +22,17 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 <div class="tools" role="group" aria-label="快速區間與指數查詢"><button type="button" data-months="1" aria-pressed="false">近 1 個月</button><button type="button" data-months="3" aria-pressed="false">近 3 個月</button><button type="button" data-months="6" aria-pressed="true">近 6 個月</button><button type="button" id="query-today" class="index-shortcut">查詢至今日</button><div class="index-tools"><button id="query-index" class="index-shortcut" type="button">大盤指數</button><button id="query-otc" class="index-shortcut" type="button">櫃買指數</button></div><a id="live-quote" class="index-shortcut live-link" href="https://mis.twse.com.tw/stock/index.html" target="_blank" rel="noopener noreferrer">證交所即時行情 ↗</a><a id="yahoo-quote" class="index-shortcut live-link" href="https://tw.stock.yahoo.com/quote/2330.TW" target="_blank" rel="noopener noreferrer">Yahoo 即時行情 ↗</a></div>
 <details class="live-settings" id="live-settings" open>
 <summary id="live-summary">盤中即時行情設定</summary>
-<p class="hint">使用富果（Fugle）個人行情金鑰查詢上市、上櫃、ETF 及大盤／櫃買指數。免費基本用戶即可使用。<a href="https://developer.fugle.tw/account/keys/" target="_blank" rel="noopener noreferrer">申請行情金鑰</a>。</p>
+<p class="hint">使用富果（Fugle）個人行情金鑰查詢上市、上櫃、興櫃、ETF 及大盤／櫃買指數。免費基本用戶即可使用。<a href="https://developer.fugle.tw/account/keys/" target="_blank" rel="noopener noreferrer">申請行情金鑰</a>。</p>
 <div class="key-row"><label>個人行情 API Key<input id="quote-key" type="password" maxlength="1024" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="在此貼上富果行情金鑰"></label><div class="key-actions"><button type="button" id="quote-paste">📋 貼上金鑰</button><button type="button" id="quote-enable">啟用即時行情</button><button type="button" id="quote-disable" hidden>停用</button></div></div>
 <label class="remember-key"><input type="checkbox" id="remember-quote-key">本機記住金鑰（僅限自己的裝置）</label><p class="hint">iPhone 可先複製富果 API Key，再按「貼上金鑰」並允許貼上；亦可長按下方文字欄貼上。收到金鑰後會自動啟用。預設只保留於目前分頁；勾選後才保留在這個瀏覽器。請勿在共用裝置使用。按停用可清除本機與分頁金鑰；查詢直接傳給富果，不存入 GitHub 或網址。</p>
 </details><p id="live-status" role="status">盤中即時行情尚未啟用。</p>
-<p class="hint">輸入上市、上櫃股票或 ETF 代號（如 2317、3293、0050）；兩個指數可按快捷鍵。啟用個人行情且結束日期包含今日時，查詢會加入當日最新成交開高低收的暫定 K 棒；若日期停在過去，可按「查詢至今日」，不會把昨日或試撮價格當作今日成交。正式日 K 發布後優先使用正式資料；尚未成交或查詢失敗時顯示原因。不含興櫃。</p><p id="msg" role="alert"></p><p id="feed" class="hint" role="status">正在讀取證交所資料…</p></section>
+<p class="hint">輸入上市、上櫃、興櫃股票或 ETF 代號（如 2317、3293、7913、0050）；兩個指數可按快捷鍵。啟用個人行情且結束日期包含今日時，查詢會加入當日最新成交開高低收的暫定 K 棒；若日期停在過去，可按「查詢至今日」，不會把昨日或試撮價格當作今日成交。正式日 K 發布後優先使用正式資料；尚未成交或查詢失敗時顯示原因。興櫃請先啟用富果金鑰；其 K 棒使用日內首筆、最高、最低、末筆成交價，不是櫃買中心的官方開收盤價。</p><p id="msg" role="alert"></p><p id="feed" class="hint" role="status">正在讀取證交所資料…</p></section>
 <section aria-labelledby="symbol"><div class="topline"><div><h2 id="symbol"></h2><p id="period" class="sub" role="status"></p></div><div class="toggles" aria-label="均線"><button type="button" id="ma5" style="--ma:#ffd27f" aria-pressed="true">5 日線</button><button type="button" id="ma10" style="--ma:#76dcff" aria-pressed="false">10 日線</button><button type="button" id="ma20" style="--ma:#bca6ff" aria-pressed="true">20 日線</button><button type="button" id="ma60" style="--ma:#ff9e75" aria-pressed="false">60 日線</button><button type="button" id="ma120" style="--ma:#8ddeaa" aria-pressed="false">120 日線</button><button type="button" id="ma240" style="--ma:#f4a6dc" aria-pressed="false">240 日線</button></div></div>
 <div id="empty" hidden>這段日期沒有交易資料，請改選日期。</div>
-<div id="plot" hidden><div id="cursor"></div><div class="details" aria-label="所選日期開高低收與成交量">
-<div class="metric"><span>開盤</span><b id="o"></b></div><div class="metric"><span>最高</span><b id="h"></b></div><div class="metric"><span>最低</span><b id="l"></b></div><div class="metric"><span id="close-label">收盤</span><b id="c"></b></div><div class="metric" id="volume-detail"><span id="volume-label">成交股數</span><b id="v"></b></div></div>
+<div id="plot" hidden><div id="cursor"></div><p class="hint" id="esb-note" hidden>興櫃議價市場：以首筆、最高、最低、末筆成交繪製富果 K 棒；均線依末筆成交價計算，非官方成交均價。成交量為股。</p><div class="details" aria-label="所選日期開高低收與成交量">
+<div class="metric"><span id="open-label">開盤</span><b id="o"></b></div><div class="metric"><span>最高</span><b id="h"></b></div><div class="metric"><span>最低</span><b id="l"></b></div><div class="metric"><span id="close-label">收盤</span><b id="c"></b></div><div class="metric" id="volume-detail"><span id="volume-label">成交股數</span><b id="v"></b></div></div>
 <svg id="chart" tabindex="0" role="group" aria-label="日 K 走勢圖。十字線顯示日期和價位。按左右方向鍵選取交易日。" aria-describedby="chartHint"></svg><p id="chartHint" class="hint">滑鼠移動或手指點按／橫拖，即可用十字線查看日期、價位和 K 棒明細。紅 K：收高於開；綠 K：收低於開。個股圖下方為成交量，單位以圖上標示為準；指數不顯示成交量。均線以最近 N 筆未還原收盤價計算，資料不足時不畫。</p></div></section>
-<footer>資料來源：<a href="https://www.twse.com.tw/zh/trading/historical/stock-day.html">臺灣證券交易所</a> · <a href="https://data.gov.tw/dataset/11549">盤後個股日成交資訊</a> · <a href="https://data.gov.tw/dataset/11755">加權指數歷史資料</a> · <a href="https://data.gov.tw/dataset/11391">櫃買中心指數歷史資料</a> · <a href="https://data.gov.tw/license">政府資料開放授權條款第 1 版</a><br>正式盤後資料、<a href="https://developer.fugle.tw/docs/data/http-api/intraday/quote/" target="_blank" rel="noopener noreferrer">富果個人行情</a>與標示來源的盤中快照（每次查詢更新，非連續串流；盤中成交量口徑與全日資料可能不同）。股價未做除權息或分割還原；圖表為整理後的資料。 · <a href="https://www.tpex.org.tw/zh-tw/mainboard/trading/info/stock-pricing.html">櫃買中心上櫃個股日成交資訊</a><br><span id="site-version" style="display:inline-block;margin-top:10px;color:#b9d5ff;font-size:.9rem;font-weight:650;letter-spacing:.02em">版本：2026.12.30.1324</span></footer></main>
+<footer>資料來源：<a href="https://www.twse.com.tw/zh/trading/historical/stock-day.html">臺灣證券交易所</a> · <a href="https://data.gov.tw/dataset/11549">盤後個股日成交資訊</a> · <a href="https://data.gov.tw/dataset/11755">加權指數歷史資料</a> · <a href="https://data.gov.tw/dataset/11391">櫃買中心指數歷史資料</a> · <a href="https://data.gov.tw/license">政府資料開放授權條款第 1 版</a><br>正式盤後資料、<a href="https://developer.fugle.tw/docs/data/http-api/intraday/quote/" target="_blank" rel="noopener noreferrer">富果個人行情</a>與標示來源的盤中快照（每次查詢更新，非連續串流；盤中成交量口徑與全日資料可能不同）。股價未做除權息或分割還原；圖表為整理後的資料。 · <a href="https://www.tpex.org.tw/zh-tw/mainboard/trading/info/stock-pricing.html">櫃買中心上櫃個股日成交資訊</a><br><span id="site-version" style="display:inline-block;margin-top:10px;color:#b9d5ff;font-size:.9rem;font-weight:650;letter-spacing:.02em">版本：2026.12.30.1533</span></footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), iso=t=>new Date(t).toISOString().slice(0,10);
@@ -89,7 +89,7 @@ function decodeLiveQuote(q,code,requestedDay){
   if(!q||q.symbol!==quoteSymbol(code))throw Error('行情代號不符');
   if(q.date!==requestedDay)throw Error('今日尚無交易資料（休市或尚未開盤）');
   const index=isMarketIndex(code);
-  if(index?q.type!=='INDEX':!['TSE','OTC','TIB'].includes(q.market))throw Error('非本站支援的上市櫃／ETF 行情');
+  if(index?q.type!=='INDEX':!['TSE','OTC','TIB','ESB'].includes(q.market))throw Error('非本站支援的上市櫃／興櫃／ETF 行情');
   // closePrice is the last actual executed price, unlike lastPrice which includes trial matching.
   const c=q.closePrice??q.lastTrade?.price,o=q.openPrice,h=q.highPrice,l=q.lowPrice;
   if(![o,h,l,c].every(x=>typeof x==='number'&&Number.isFinite(x)&&x>0))throw Error('今日尚無正式成交，無法繪製 K 棒');
@@ -114,9 +114,9 @@ async function fetchLiveQuote(spec){
     }
     const q=await r.json();if(!current())return;
     const snap=decodeLiveQuote(q,spec.code,day);
-    spec.live=snap;spec.liveStatus='即時行情已取得';
+    spec.live=snap;spec.market=snap.market;spec.liveStatus='即時行情已取得';
     if(snap.name)catalog.set(spec.code,snap.name);
-    if(snap.market==='OTC')$('yahoo-quote').href=yahooQuote(spec.code,true);
+    if(['OTC','ESB'].includes(snap.market))$('yahoo-quote').href=yahooQuote(spec.code,true);
     $('live-summary').textContent='盤中即時行情設定（已啟用）';$('quote-key').placeholder='金鑰已啟用，無須重貼';
     setLiveStatus('即時行情已啟用 ✓ ｜ '+snap.d+' '+snap.asOf+'（富果個人行情）');
   }catch(e){
@@ -259,7 +259,9 @@ function sel(i,pointerY=null){
   active=Math.max(0,Math.min(view.length-1,i));
   const r=view[active];
   $('cursor').textContent=r.d.replaceAll('-','/')+' ｜ '+(active+1)+' / '+view.length+' 根'+(r.provisional?' ｜ 盤中暫定 '+r.asOf+'（'+r.source+'）':'');
-  $('close-label').textContent=r.provisional?(isMarketIndex(chartCode)?'最新指數':'最新成交'):'收盤';
+  const esb=activeSpec?.market==='ESB';
+  $('open-label').textContent=esb?'首筆成交':'開盤';
+  $('close-label').textContent=r.provisional?(isMarketIndex(chartCode)?'最新指數':'最新成交'):(esb?'末筆成交':'收盤');
   for(const k of ['o','h','l','c','v']) $(k).textContent=k==='v'?(r.v===null?'—':integer.format(r.v)):fmt.format(r[k]);
   hoverY=pointerY;
   if(!$('crosshair')||!dims)return;
@@ -326,7 +328,7 @@ function displayRows(spec){
   const snapshot=liveWanted(spec)?(spec.live||INTRADAY_SNAPSHOT[spec.code]):null;
   if(!snapshot||snapshot.d!==calendarToday()||rows.some(r=>r.d===snapshot.d))return rows;
   const index=isMarketIndex(spec.code),unit=spec.fugleRows?'股':otcBooks.get(spec.code)?.unit||'股';
-  const v=index||!Number.isSafeInteger(snapshot.lots)?null:snapshot.lots*(unit==='張'?1:1000);
+  const v=index||!Number.isSafeInteger(snapshot.lots)?null:snapshot.lots*(snapshot.market==='ESB'||unit==='張'?1:1000);
   const volume=Number.isSafeInteger(v)&&v>=0?v:null;
   const provisional=decodeRow([snapshot.d,snapshot.o,snapshot.h,snapshot.l,snapshot.c,volume],volume===null);
   if(!provisional)return rows;
@@ -357,8 +359,9 @@ async function fetchFugleHistory(spec,target){
       if(!current())return false;
       if(packet){
         if(packet.symbol!==quoteSymbol(spec.code)||packet.timeframe!=='D'||!Array.isArray(packet.data)||packet.adjusted===true)throw Error('history identity');
-        if(index?packet.type&&packet.type!=='INDEX':packet.market&&!['TSE','OTC','TIB'].includes(packet.market))throw Error('history market');
-        if(packet.market==='OTC')$('yahoo-quote').href=yahooQuote(spec.code,true);
+        if(index?packet.type&&packet.type!=='INDEX':packet.market&&!['TSE','OTC','TIB','ESB'].includes(packet.market))throw Error('history market');
+        if(packet.market)spec.market=packet.market;
+        if(['OTC','ESB'].includes(packet.market))$('yahoo-quote').href=yahooQuote(spec.code,true);
         const decoded=packet.data.map(r=>decodeRow([r.date,r.open,r.high,r.low,r.close,index?null:r.volume],index));
         if(decoded.some(r=>!r||r.d<start||r.d>through))throw Error('history range');
         all.push(...decoded);
@@ -412,7 +415,8 @@ function paint(spec,status,updateFields=true){
   const prevId=view.findIndex(x=>x.d===prev);
   active=sameWindow&&prevId>=0&&!atEnd?prevId:view.length-1;
   if(!sameWindow)hoverY=null;
-  $('symbol').textContent=spec.code+' '+(catalog.get(spec.code)||'')+' ｜ 日 K';
+  $('symbol').textContent=spec.code+' '+(catalog.get(spec.code)||'')+(spec.market==='ESB'?' ｜ 興櫃 日 K':' ｜ 日 K');
+  $('esb-note').hidden=spec.market!=='ESB';
   $('period').textContent=a.replaceAll('-','/')+' – '+b.replaceAll('-','/')+' ・ '+view.length+' 根'+(isMarketIndex(spec.code)?'（點）':'');
   const latestDay=view.at(-1)?.d, nowDay=calendarToday();
   const wantsToday=spec.range!==null||spec.b>=nowDay;
@@ -428,7 +432,7 @@ function paint(spec,status,updateFields=true){
 async function query(range=selectedRange,forceToday=false){
   $('start').max=$('end').max=calendarToday();
   const code=codeValue($('ticker').value),today=cutoff(),a=$('start').value,b=$('end').value;
-  if(!validCode(code)){$('msg').textContent='請輸入上市／上櫃股票或 ETF 代號（例如 2317、3293、0050），或使用大盤／櫃買快捷按鈕。';return;}
+  if(!validCode(code)){$('msg').textContent='請輸入上市／上櫃／興櫃股票或 ETF 代號（例如 2317、3293、7913、0050），或使用大盤／櫃買快捷按鈕。';return;}
   if(range===null&&(!validDate(a)||!validDate(b)||a>b||a<EARLIEST||b>iso(Date.now()+28800000))){
     $('msg').textContent='請選擇 2017/05/01 至今天的有效日期，開始日期不可晚於結束日期。';return;
   }

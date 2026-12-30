@@ -38,10 +38,10 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 </style></head>
 <body><main><nav class="site-nav" aria-label="網站頁面"><a href="./">日 K 研究室</a><a href="./simulation.html" aria-current="page">模擬交易</a><a href="./daily.html">每日台股彙整</a><a href="./private.html">追蹤股</a></nav><header><div class="eyebrow">TAIWAN STOCK LAB <span class="tag">證交所・櫃買中心盤後資料</span></div><h1>模擬交易</h1><p>輸入股票代號與結束日期，查看每日價格、均線與成交量。用虛擬資金練習買賣，不會送單給券商。</p></header>
 <section aria-label="查詢條件"><form id="query" novalidate>
-<label class="ticker">股票代號<input id="ticker" type="text" maxlength="12" value="2330" autocomplete="off" autocapitalize="characters" placeholder="例如 2330、3293"></label>
+<label class="ticker">股票代號<input id="ticker" type="text" maxlength="12" value="2330" autocomplete="off" autocapitalize="characters" placeholder="例如 2330、3293、7913"></label>
 <label>日期<input id="end-date" type="date"></label>
 <button class="primary" type="submit">查詢日 K</button></form>
-<p class="hint">以所選日期為結束日，往前查詢 3 個月的日 K。支援上市與上櫃股票及 ETF（例如鈊象 3293），不含興櫃；上櫃可查區間依已收錄的資料而定。</p><p id="msg" role="alert"></p><p id="feed" class="hint" role="status">正在讀取盤後資料…</p></section>
+<p class="hint">以所選日期為結束日，往前查詢 3 個月的日 K。支援上市、上櫃股票及 ETF；興櫃（如通寶半導體 7913）沿用<a href="./" style="color:var(--accent)">第一頁富果行情金鑰</a>，請先啟用。興櫃日 K 以富果首筆與末筆成交價計算，只使用盤後歷史資料。</p><p id="msg" role="alert"></p><p id="feed" class="hint" role="status">正在讀取盤後資料…</p></section>
 <section id="sim-workspace" aria-labelledby="symbol"><div class="topline"><div><h2 id="symbol"></h2><p id="period" class="sub" role="status"></p></div><div class="toggles" aria-label="均線"><button type="button" id="ma5" style="--ma:#ffd27f" aria-pressed="true">5 日線</button><button type="button" id="ma10" style="--ma:#76dcff" aria-pressed="true">10 日線</button><button type="button" id="ma20" style="--ma:#bca6ff" aria-pressed="true">20 日線</button><button type="button" id="ma60" style="--ma:#ff9e75" aria-pressed="false">60 日線</button><button type="button" id="ma120" style="--ma:#8ddeaa" aria-pressed="false">120 日線</button><button type="button" id="ma240" style="--ma:#f4a6dc" aria-pressed="false">240 日線</button></div></div>
 <div class="trade-deck" aria-label="回放與買賣">
 <div class="trade-actions"><button id="next-window" type="button" aria-describedby="next-range" title="揭開下一個交易日的日 K">NEXT</button><label class="trade-lots">張數<input id="paper-lots" name="lots" form="paper-order" type="number" min="0" max="1000000" step="1" value="0" inputmode="numeric" aria-describedby="buy-estimate sell-availability"></label><button id="paper-buy" type="submit" form="paper-order" name="side" value="buy" disabled>買</button><button id="paper-sell" type="submit" form="paper-order" name="side" value="sell" aria-describedby="sell-availability" disabled>賣</button><button id="paper-reset" type="button" title="只重置目前股票的模擬交易" disabled>買賣歸零</button></div>
@@ -59,14 +59,14 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 </div>
 <div id="empty" hidden>這段日期沒有交易資料，請改選日期。</div>
 <div id="plot" hidden><div id="cursor"></div><div class="details" aria-label="所選日期開高低收與成交量">
-<div class="metric"><span>開盤</span><b id="o"></b></div><div class="metric"><span>最高</span><b id="h"></b></div><div class="metric"><span>最低</span><b id="l"></b></div><div class="metric"><span>收盤</span><b id="c"></b></div><div class="metric" id="volume-detail"><span id="volume-label">成交股數</span><b id="v"></b></div></div>
-<svg id="chart" tabindex="0" role="group" aria-label="日 K 走勢圖。十字線顯示日期與價位。點選 K 棒或按左右方向鍵切換模擬交易日。" aria-describedby="chartHint"></svg><p id="chartHint" class="hint">移動滑鼠或手指查看十字線；點選 K 棒才會切換模擬交易日。買賣仍以所選 K 棒的收盤價計算。紅 K：收高於開；綠 K：收低於開。圖表下方為成交量，單位以圖上標示為準。均線以最近 N 筆未還原收盤價計算，資料不足時不畫。</p></div></section>
+<div class="metric"><span id="open-label">開盤</span><b id="o"></b></div><div class="metric"><span>最高</span><b id="h"></b></div><div class="metric"><span>最低</span><b id="l"></b></div><div class="metric"><span id="close-label">收盤</span><b id="c"></b></div><div class="metric" id="volume-detail"><span id="volume-label">成交股數</span><b id="v"></b></div></div>
+<svg id="chart" tabindex="0" role="group" aria-label="日 K 走勢圖。十字線顯示日期與價位。點選 K 棒或按左右方向鍵切換模擬交易日。" aria-describedby="chartHint"></svg><p id="chartHint" class="hint">移動滑鼠或手指查看十字線；點選 K 棒才會切換模擬交易日。買賣以所選 K 棒的收盤價計算（興櫃用末筆成交價）。紅 K：收高於開；綠 K：收低於開。圖表下方為成交量，單位以圖上標示為準。均線以最近 N 筆未還原收盤價計算，資料不足時不畫。</p></div></section>
 <section aria-labelledby="paper-title" id="paper-trading">
 <div class="topline"><div><h2 id="paper-title">模擬下單</h2><p id="paper-context" class="sub">請先載入股票日 K。</p></div><span class="tag">虛擬交易</span></div>
-<p class="hint">點選 K 棒選交易日，買賣一律按所選交易日的收盤價成交。1 張 = 1,000 股；依 Excel 的簡化算法，暫不計手續費與交易稅。</p>
+<p class="hint">點選 K 棒選交易日，買賣一律按所選交易日的收盤價成交（興櫃用末筆成交價）。1 張 = 1,000 股；依 Excel 的簡化算法，暫不計手續費與交易稅。</p>
 <form id="paper-order" class="paper-form" novalidate>
 <label class="capital">虛擬本金（NT$）<input id="paper-capital" type="number" min="1" max="1000000000" step="1" value="3000000" inputmode="numeric" aria-describedby="paper-capital-hint"><span id="paper-capital-hint" class="hint">各股獨立記帳，第一筆交易後鎖定本金。</span></label>
-<label>當日收盤價（NT$）<input id="paper-price" type="text" readonly></label>
+<label><span id="paper-price-label">當日收盤價（NT$）</span><input id="paper-price" type="text" readonly></label>
 </form>
 <div class="details paper-metrics" aria-label="模擬帳戶摘要">
 <div class="metric"><span>剩餘現金</span><b id="paper-cash">—</b></div><div class="metric"><span>持股</span><b id="paper-shares">—</b></div><div class="metric"><span>持股成本</span><b id="paper-cost">—</b></div><div class="metric"><span>已實現報酬率</span><b id="paper-return">—</b></div></div>
@@ -76,7 +76,7 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 <div class="paper-table-wrap" id="paper-history" hidden><table class="paper-table"><thead><tr><th scope="col">日期</th><th scope="col">方向</th><th scope="col">每股價格</th><th scope="col">張數</th><th scope="col">剩餘現金</th><th scope="col">持股（張）</th><th scope="col">累計已實現損益</th><th scope="col">已實現報酬率</th></tr></thead><tbody id="paper-rows"></tbody></table></div>
 <p class="hint">紀錄只存於目前瀏覽器，不會同步或上傳。</p>
 </section>
-<footer>資料來源：<a href="https://www.twse.com.tw/zh/trading/historical/stock-day.html">臺灣證券交易所</a> · <a href="https://www.tpex.org.tw/zh-tw/mainboard/trading/info/stock-pricing.html">櫃買中心上櫃個股日成交資訊</a> · <a href="https://data.gov.tw/dataset/11549">盤後個股日成交資訊</a> · <a href="https://data.gov.tw/license">政府資料開放授權條款第 1 版</a><br>盤後資料，非即時報價。股價未做除權息或分割還原；圖表為整理後的資料。</footer></main>
+<footer>資料來源：<a href="https://www.twse.com.tw/zh/trading/historical/stock-day.html">臺灣證券交易所</a> · <a href="https://www.tpex.org.tw/zh-tw/mainboard/trading/info/stock-pricing.html">櫃買中心上櫃個股日成交資訊</a> · <a href="https://data.gov.tw/dataset/11549">盤後個股日成交資訊</a> · <a href="https://data.gov.tw/license">政府資料開放授權條款第 1 版</a><br>盤後資料，非即時報價。股價未做除權息或分割還原；圖表為整理後的資料。興櫃：<a href="https://developer.fugle.tw/docs/data/http-api/historical/candles/" target="_blank" rel="noopener noreferrer">富果個人歷史日 K</a>（末筆成交，非官方成交均價）。<br><span id="site-version">版本：2026.12.30.1755</span></footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), iso=t=>new Date(t).toISOString().slice(0,10);
@@ -84,6 +84,10 @@ const catalog=new Map([['2330','台積電'],['0050','元大台灣50'],['TAIEX','
 const MA=[5,10,20,60,120,240], COLORS={"5":"#9b5a00","10":"#026d98","20":"#6d429d","60":"#a6411b","120":"#08725a","240":"#a1357a"};
 const STOCK='https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY';
 const OTC_RAW='https://raw.githubusercontent.com/mirandaonline404/taiwan-kline-lab/main/';
+const FUGLE_BASE='https://api.fugle.tw/marketdata/v1.0/stock/';
+const knownEsb=new Map([['7913','通寶半導體']]);
+function replayKey(){for(const [storage,id] of [['sessionStorage','miranda:fugle:tab-key'],['localStorage','miranda:fugle:device-key']]){try{const k=window[storage].getItem(id);if(typeof k==='string'&&/^[A-Za-z0-9+/_=-]{20,256}$/.test(k))return k;}catch{}}return '';}
+function esbCutoff(){const v=Object.fromEntries(taipei.formatToParts().map(x=>[x.type,x.value]));const d=v.year+'-'+v.month+'-'+v.day;return Number(v.hour+v.minute)<1630?iso(Date.parse(d)-86400000):d;}
 const otcUnits=new Map();
 const volumeUnit=code=>otcUnits.get(code)||'股';
 const INDEX='https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST';
@@ -291,6 +295,49 @@ function shiftMonths(isoDay,months){
   const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();
   d.setUTCDate(Math.min(day,last)); return iso(d);
 }
+async function fugleReplayRequest(path,key){
+  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),15000);
+  try{
+    const r=await fetch(FUGLE_BASE+path,{method:'GET',headers:{'X-API-KEY':key},cache:'no-store',credentials:'omit',redirect:'error',signal:ac.signal});
+    if(r.status===404)return null;
+    if(!r.ok)throw Error('富果行情服務 HTTP '+r.status);
+    return await r.json();
+  }finally{clearTimeout(timer);}
+}
+async function loadEsbReplay(spec,key){
+  const code=spec.code,current=()=>spec.serial===epoch;
+  if(!key)return false;
+  const ticker=await fugleReplayRequest('intraday/ticker/'+encodeURIComponent(code),key);
+  if(!current())return true;
+  if(!ticker||ticker.symbol!==code||ticker.market!=='ESB'||ticker.type!=='EQUITY')return false;
+  spec.esb=true;spec.otc=true;spec.today=esbCutoff();
+  {const name=typeof ticker.name==='string'?ticker.name.slice(0,60):code;catalog.set(code,name);knownEsb.set(code,name);}
+  const floor='2024-01-01', warm=shiftMonths(spec.a,-14),from=warm<floor?floor:warm;
+  let end=spec.today,all=[];
+  // Preload historical bars only. Paint and NEXT keep future bars hidden.
+  while(end>=from){
+    if(!current())return true;
+    const chunk=shiftMonths(end,-11),start=chunk<from?from:chunk;
+    const params=new URLSearchParams({from:start,to:end,timeframe:'D',adjusted:'false',fields:'open,high,low,close,volume',sort:'asc'});
+    const packet=await fugleReplayRequest('historical/candles/'+encodeURIComponent(code)+'?'+params,key);
+    if(!current())return true;
+    if(packet){
+      if(packet.symbol!==code||packet.timeframe!=='D'||packet.market&&packet.market!=='ESB'||packet.adjusted===true||!Array.isArray(packet.data))throw Error('富果回傳的興櫃資料不符');
+      const rows=packet.data.map(r=>decodeRow([r.date,r.open,r.high,r.low,r.close,r.volume]));
+      if(rows.some(r=>!r||r.d<start||r.d>end))throw Error('富果興櫃日 K 資料不完整');
+      all.push(...rows);
+    }
+    end=iso(Date.parse(start)-86400000);
+  }
+  if(!current())return true;
+  const rows=merge([],all);archive.set(code,rows);
+  if(rows.length)seedCoverage.set(code,[rows[0].d.slice(0,7),rows.at(-1).d.slice(0,7)]);
+  spec.done=true;
+  const hasRows=rows.some(r=>r.d>=spec.a&&r.d<=spec.b);
+  if(!hasRows)$('empty').textContent='這段日期沒有已發布的興櫃日 K，請改選日期。';
+  paint(spec,hasRows?'已載入富果興櫃盤後歷史日 K（首筆／末筆成交價）。':'查無所選日期的興櫃盤後資料。');
+  return true;
+}
 function paint(spec,status){
   if(spec.serial!==epoch)return;
   const rows=archive.get(spec.code)||[], bounded=rows.filter(r=>r.d<=spec.today);
@@ -316,7 +363,8 @@ function paint(spec,status){
   view=series.filter(r=>a<=r.d&&r.d<=b);
   const prevId=view.findIndex(x=>x.d===prev);
   active=sameWindow&&prevId>=0?prevId:view.length-1;
-  $('symbol').textContent=spec.code+' '+(catalog.get(spec.code)||'')+' ｜ 日 K';
+  $('symbol').textContent=spec.code+' '+(catalog.get(spec.code)||'')+(spec.esb?' ｜ 興櫃 日 K':' ｜ 日 K');
+  $('open-label').textContent=spec.esb?'首筆成交':'開盤';$('close-label').textContent=spec.esb?'末筆成交':'收盤';$('paper-price-label').textContent=spec.esb?'當日末筆成交價（NT$）':'當日收盤價（NT$）';
   $('period').textContent=a.replaceAll('-','/')+' – '+b.replaceAll('-','/')+' ・ '+view.length+' 根'+(isMarketIndex(spec.code)?'（點）':'');
   // During TPEx replay, show the last revealed session, not the end of the archive.
   const latest=spec.otc?view.at(-1):bounded.at(-1);
@@ -330,7 +378,7 @@ function paint(spec,status){
 }
 async function query(){
   const code=codeValue($('ticker').value), today=cutoff(), b=$('end-date').value;
-  if(!validCode(code)){$('msg').textContent='請輸入上市或上櫃股票／ETF 代號（例如 2330、3293）。';return;}
+  if(!validCode(code)){$('msg').textContent='請輸入上市、上櫃或興櫃股票／ETF 代號（例如 2330、3293、7913）。';return;}
   if(!validDate(b)||b<EARLIEST||b>iso(Date.now()+28800000)){
     $('msg').textContent='結束日期須介於 2017/05/01 和今天之間。';return;
   }
@@ -343,7 +391,7 @@ async function query(){
   paint(spec,'正在讀取盤後資料…');
   const asked=new Set();
   try{
-    const otc=await readOtc(code,today);
+    const otc=knownEsb.has(code)?null:await readOtc(code,today);
     if(spec.serial!==epoch)return;
     if(otc||spec.otc){
       if(otc){
@@ -360,6 +408,15 @@ async function query(){
       }
       const caption=!otc?'更新暫時失敗，顯示本次開啟頁面後已取得的櫃買中心資料。':!hasRows?'查無這段日期的櫃買中心資料。':'已載入櫃買中心盤後行情。'+(first&&a<first?' 此區間僅有 '+first.replaceAll('-','/')+' 起的資料。':'');
       paint(spec,caption);return;
+    }
+    const key=replayKey();
+    if(knownEsb.has(code)&&!key){
+      catalog.set(code,knownEsb.get(code));spec.esb=true;spec.otc=true;spec.done=true;archive.delete(code);$('empty').textContent='請先至第一頁啟用富果金鑰，再回到模擬交易查詢 7913。';paint(spec,'興櫃日 K 需要第一頁的富果個人行情金鑰。');return;
+    }
+    if(key&&(!seedCoverage.has(code)||knownEsb.has(code))){
+      try{if(await loadEsbReplay(spec,key))return;}
+      catch(e){if(spec.serial!==epoch)return;if(spec.esb||knownEsb.has(code)){spec.esb=true;spec.otc=true;spec.done=true;archive.delete(code);$('empty').textContent='興櫃行情暫時無法取得，請確認第一頁的富果金鑰已啟用。';paint(spec,e.message||'富果興櫃資料暫時無法取得。');return;}}
+      if(knownEsb.has(code)){spec.esb=true;spec.otc=true;spec.done=true;archive.delete(code);$('empty').textContent='富果尚未回傳此興櫃股票的資料。';paint(spec,'請確認第一頁富果金鑰與股票代號。');return;}
     }
     for(const m of a<=through?monthKeys(a,through):[]){
       const batch=await fetchMonth(code,m,today,spec.serial);
@@ -422,7 +479,7 @@ async function nextBar(code,after,through,serial){
 }
 $('next-window').addEventListener('click',async()=>{
   const code=codeValue($('ticker').value), anchor=$('end-date').value, spec=activeSpec;
-  const today=cutoff(), button=$('next-window'), msg=$('msg'), status=$('next-range');
+  const today=spec?.esb?esbCutoff():cutoff(), button=$('next-window'), msg=$('msg'), status=$('next-range');
   msg.textContent='';
   if(!spec||spec.code!==code||spec.anchor!==anchor){
     msg.textContent='請先查詢這個股票代號及結束日期，再按 NEXT。';return;
@@ -435,7 +492,7 @@ $('next-window').addEventListener('click',async()=>{
   try{
     const bar=spec.otc?findNextBar(archive.get(code)||[],b,today):await nextBar(code,b,today,serial);
     if(serial!==epoch||activeSpec!==spec||$('end-date').value!==anchor||codeValue($('ticker').value)!==code)return;
-    if(!bar){status.textContent=spec.otc?'櫃買資料庫目前沒有下一根日 K。':'目前沒有下一根已公布的日 K。';return;}
+    if(!bar){status.textContent=spec.otc?(spec.esb?'富果目前沒有下一根已發布日 K。':'櫃買資料庫目前沒有下一根日 K。'):'目前沒有下一根已公布的日 K。';return;}
     // Slide by an actual session, not by a calendar day. Keep older bars in
     // the archive for moving averages and leave the query anchor unchanged.
     spec.a=view[1]?.d??bar.d;
@@ -572,7 +629,7 @@ function syncPaper(){
   if($('buy-estimate').textContent!==estimateText)$('buy-estimate').textContent=estimateText;
   $('paper-buy').disabled=!bar||!sameTicker||!validLots;
   $('paper-sell').disabled=true;
-  $('trade-quote').textContent=bar&&sameTicker?'所選交易日 '+bar.d.replaceAll('-','/')+' ｜ 收盤價 NT$'+fmt.format(bar.c):'請先載入股票日 K。';
+  $('trade-quote').textContent=bar&&sameTicker?'所選交易日 '+bar.d.replaceAll('-','/')+' ｜ '+(activeSpec?.esb?'末筆成交價':'收盤價')+' NT$'+fmt.format(bar.c):'請先載入股票日 K。';
   $('sell-availability').textContent='';
   $('paper-context').textContent=!code?'請先載入股票日 K。':!sameTicker?'請先查詢輸入的股票代號。':code+' '+(catalog.get(code)||'')+(bar?' ｜ 交易日 '+bar.d.replaceAll('-','/'):' ｜ 尚無可下單的日 K');
   $('paper-undo').disabled=!sameTicker||!book?.orders.length;
@@ -637,7 +694,7 @@ $('paper-order').addEventListener('submit',e=>{
     const trade={day:bar.d,side,price:Math.round(bar.c*100),lots};
     const updated={capital,orders:[...v.orders,trade]};
     bookTotals(updated);saveBook(code,updated);syncPaper();
-    paperTip(trade.day.replaceAll('-','/')+' '+(side==='buy'?'買進':'賣出')+' '+lots+' 張，以收盤價 NT$'+fmt.format(trade.price/100)+' 模擬成交。');
+    paperTip(trade.day.replaceAll('-','/')+' '+(side==='buy'?'買進':'賣出')+' '+lots+' 張，以'+(activeSpec?.esb?'末筆成交價':'收盤價')+' NT$'+fmt.format(trade.price/100)+' 模擬成交。');
   }catch(err){$('paper-problem').textContent=err.message;}
 });
 $('paper-undo').addEventListener('click',()=>{

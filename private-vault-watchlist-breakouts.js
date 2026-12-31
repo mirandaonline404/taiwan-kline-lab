@@ -134,7 +134,7 @@ function renderBreakouts(labels,sourceHead){
   const col=(pred,fallback)=>{const n=find(pred);return n>=0?n:epsData.columns.indexOf(fallback)};
   const code=col(v=>/^(股票代號|股票代碼|證券代號|證券代碼|代號|代碼|ticker|symbol|code)$/.test(v),'C');
   const name=col(v=>/^(股票名稱|證券名稱|公司名稱|簡稱|名稱|company)$/.test(v),'D');
-  const price=col(v=>v.startsWith('現價')||v==='股價','E');
+  const price=col(v=>(v.startsWith('現價')&&!v.startsWith('現價/高點'))||v==='股價','E');
   const change=col(v=>v.startsWith('漲跌'),'J');
   if([code,name,price,change].some(i=>i<0))return;
   const h=Math.max(Number(epsHeader.value),sourceHead?epsData.rows.indexOf(sourceHead):-1);

@@ -1,0 +1,33 @@
+name: Refresh official TPEx institutional trades
+on:
+  schedule:
+    - cron: '35 12 * * 1-5'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/tpex-institutional.yml'
+      - 'scripts/tpex_inst_sync.py'
+permissions:
+  contents: write
+concurrency:
+  group: refresh-tpex-institutional
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 38
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Synchronize official trading-day reports
+        run: python3 scripts/tpex_inst_sync.py --max-missing 500 --time-budget 1800
+      - name: Publish verified data
+        if: ${{ !cancelled() }}
+        run: |
+          git add -- insti/otc/
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh official TPEx institutional trades'
+          git pull --rebase origin main
+          git push origin HEAD:main

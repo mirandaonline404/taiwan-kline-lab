@@ -111,7 +111,7 @@ excelClear.addEventListener('click',()=>{resetExcel();excelStatus.textContent='�
 
 const epsFilter=byId('eps-filter'), epsHeader=byId('eps-header'), epsColumn=byId('eps-column'), epsSector=byId('eps-sector'),
   epsSearch=byId('eps-search'),epsTip=byId('eps-tip'),epsPager=byId('eps-pagination'),epsPageText=byId('eps-page'),
-  epsPrev=byId('eps-prev'),epsNext=byId('eps-next');
+  epsPrev=byId('eps-prev'),epsNext=byId('eps-next'),epsLast=byId('eps-last'),epsReload=byId('eps-reload'),epsVisible=byId('eps-visible'),epsCount=byId('eps-count');
 let epsData=null,epsPage=0;
 const perPage=50, nr=s=>String(s??'').normalize('NFKC').trim().toLowerCase();
 const classHeading=s=>/^(類股|類股分類|產業|產業別|產業分類|產業類別|所屬產業|行業|行業別|行業分類|類別|分類|族群|次產業|次產業別|sector|industry|category)$/.test(nr(s).replace(/\s+/g,''));
@@ -164,12 +164,14 @@ function renderBreakouts(labels,sourceHead){
 
 function clearEps(){
   clearBreakouts();
-  epsData=null;epsPage=0;clearEpsDownload();epsExport.hidden=true;epsFilter.hidden=true;epsPager.hidden=true;
+  epsData=null;epsPage=0;epsVisible.hidden=true;epsCount.textContent='';clearEpsDownload();epsExport.hidden=true;epsFilter.hidden=true;epsPager.hidden=true;
   epsHeader.replaceChildren();epsColumn.replaceChildren();epsSector.replaceChildren();epsSearch.value='';epsTip.textContent='';epsPageText.textContent='';
 }
+function watchlistHeading(row){return row?.some(v=>nr(v).replace(/\s+/g,'')==='比昨價高點高')&&row?.some(v=>/^eps[-－]?\d+/i.test(nr(v)));}
 function headerLabels(){
-  const h=Number(epsHeader.value);
-  return epsData.columns.map((c,i)=>h<0?c:(epsData.rows[h]?.[i]?.trim()||c));
+  const h=Number(epsHeader.value),source=epsData.rows[h];
+  const defaults=watchlistHeading(source)?{B:'類股',C:'股票代號',D:'股票名稱',E:'現價',K:'1',L:'2',M:'3',N:'4',O:'5'}:{};
+  return epsData.columns.map((c,i)=>h<0?c:(source?.[i]?.trim()||defaults[c]||c));
 }
 function selectHeader(){
   const labels=headerLabels(), category=labels.findIndex(classHeading);
@@ -211,7 +213,7 @@ function renderEps(){
   const pages=Math.max(1,Math.ceil(matched.length/perPage));epsPage=Math.min(pages-1,Math.max(0,epsPage));
   const indexes=matched.slice(epsPage*perPage,(epsPage+1)*perPage);
   const labels=headerLabels();
-  const sourceHead=epsData.rows.slice(0,10).find(row=>new Set(row.map(nr).filter(value=>/^[1-5]$/.test(value))).size===5);
+  const sourceHead=epsData.rows.slice(0,10).find(watchlistHeading);
   renderBreakouts(labels,sourceHead);
   const oneCharHeaders=new Set(['比昨價高點高','比昨天低點低']);
   const isSingle=value=>oneCharHeaders.has(nr(value).replace(/\s+/g,''));
@@ -231,8 +233,10 @@ function renderEps(){
     body.append(tr);
   }
   if(indexes.length){table.append(head,body);excelPreview.append(table);}
-  epsPager.hidden=pages===1;epsPrev.disabled=epsPage===0;epsNext.disabled=epsPage===pages-1;
+  epsPager.hidden=pages===1;epsPrev.disabled=epsPage===0;epsNext.disabled=epsPage===pages-1;epsLast.disabled=epsPage===pages-1;
   epsPageText.textContent='第 '+(epsPage+1)+' / '+pages+' 頁';
+  const total=epsData.rows.slice(h+1).filter(r=>r.some(v=>String(v).trim())).length;
+  fullWatchlistTitle.hidden=false;fullWatchlistTitle.textContent='完整追蹤股（'+total+' 筆）';epsVisible.hidden=false;epsCount.textContent=workbookName+'｜'+matched.length+' / '+total+' 筆｜顯示第 '+(indexes.length?epsPage*perPage+1:0)+'–'+Math.min((epsPage+1)*perPage,matched.length)+' 筆';
   excelStatus.textContent=workbookName+'｜EPS：'+(matched.length?'符合 '+matched.length+' 筆':'沒有符合的資料');
 }
 function showEps(result,source='file'){
@@ -242,7 +246,7 @@ function showEps(result,source='file'){
   const candidates=result.rows.slice(0,30);
   let best=-1,score=0;
   candidates.forEach((row,i)=>{
-    const s=(row.some(classHeading)?4:0)+(row.some(stockHeading)?3:0)+(row.some(v=>/\beps\b|每股盈餘/i.test(v))?1:0);
+    const s=(watchlistHeading(row)?100:0)+(row.some(classHeading)?4:0)+(row.some(stockHeading)?3:0)+(row.some(v=>/\beps\b|每股盈餘/i.test(v))?1:0);
     if(s>score){score=s;best=i;}
   });
   epsHeader.replaceChildren(option(-1,'沒有標題列'),...candidates.map((row,i)=>option(i,'Excel 第 '+(result.firstRow+i)+' 列'+(row.filter(Boolean).length?'｜'+row.filter(Boolean).slice(0,3).join('、').slice(0,44):''))));
@@ -250,7 +254,7 @@ function showEps(result,source='file'){
 }
 epsHeader.addEventListener('change',selectHeader);epsColumn.addEventListener('change',selectCategory);
 for(const [node,event] of [[epsSector,'change'],[epsSearch,'input']])node.addEventListener(event,()=>{epsPage=0;renderEps();});
-epsPrev.addEventListener('click',()=>{epsPage--;renderEps();});epsNext.addEventListener('click',()=>{epsPage++;renderEps();});
+epsPrev.addEventListener('click',()=>{epsPage--;renderEps();excelPreview.scrollTop=0;});epsNext.addEventListener('click',()=>{epsPage++;renderEps();excelPreview.scrollTop=0;});epsLast.addEventListener('click',()=>{epsPage=Number.MAX_SAFE_INTEGER;renderEps();excelPreview.scrollTop=0;});epsReload.addEventListener('click',()=>{if(!epsVaultKey||excelPanel.hidden)return;resetExcel();void loadRepoEps(vaultEpoch);});
 
 const EPS_FILE='eps-data.enc.json', epsAAD=new TextEncoder().encode('miranda-eps-v1');
 const epsExport=byId('eps-export'),epsDownload=byId('eps-download'),epsCopy=byId('eps-copy'),epsCopyManual=byId('eps-copy-manual'),
@@ -310,8 +314,10 @@ async function loadRepoEps(ticket){
   const key=epsVaultKey, request=requestNumber;
   const active=()=>ticket===vaultEpoch&&request===requestNumber&&key===epsVaultKey&&!excelPanel.hidden;
   try{
-    const response=await fetch('./'+EPS_FILE,{cache:'no-store',credentials:'omit'});
-    if(!active()||response.status===404)return;
+    epsRepoStatus.textContent='正在讀取已部署資料…';
+    const response=await fetch('./'+EPS_FILE+'?refresh='+Date.now(),{cache:'no-store',credentials:'omit'});
+    if(!active())return;
+    if(response.status===404){epsRepoStatus.textContent='目前沒有已部署的 EPS 資料。';return;}
     if(!response.ok)throw Error('Unable to read repository file');
     const text=await response.text();
     if(!active())return;
@@ -323,6 +329,6 @@ async function loadRepoEps(ticket){
     if(!active())return;
     const snap=validateEpsSnapshot(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(plain)));
     workbookName=snap.filename;excelClear.hidden=false;
-    showEps(snap.data,'repo');epsRepoStatus.textContent='已讀取 GitHub 上的加密 EPS。選擇新的 Excel 不會覆蓋 GitHub 內容。';
+    showEps(snap.data,'repo');epsRepoStatus.textContent='已讀取 GitHub 最新加密檔。';
   }catch{if(active())epsRepoStatus.textContent='無法讀取 GitHub 上的 EPS；請確認是用目前解鎖碼匯出的加密檔。仍可選擇本機 Excel。';}
 }

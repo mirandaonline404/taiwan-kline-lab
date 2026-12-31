@@ -35,6 +35,15 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
   #sim-workspace #cursor{margin-top:4px}
   #sim-workspace #plot>.details{margin-top:4px}
 }
+
+.insti-panel{margin:8px 0;padding:9px;border:1px solid #38506a;border-radius:10px;background:#131f31}
+.insti-head{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;color:var(--muted);font-size:.84rem}.insti-head strong{color:var(--text);font-weight:750}
+.insti-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+.insti-box{padding:6px 8px;background:#0e1727;border-radius:8px;min-width:0}
+.insti-box>span{display:block;color:var(--muted);font-size:.79rem}.insti-box b{font-size:clamp(.85rem,2.1vw,1.1rem);display:block;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.insti-box [data-sign=positive]{color:var(--up)}.insti-box [data-sign=negative]{color:var(--down)}.insti-box small{display:block;color:var(--muted);font-size:.74rem;line-height:1.4;overflow-wrap:anywhere}
+.insti-status{margin:5px 0 0;color:var(--muted);font-size:.76rem}.insti-note{margin:3px 0 2px;color:var(--muted);font-size:.74rem}.insti-panel a{color:var(--accent)}.insti-retry{font-size:.78rem;min-height:32px;padding:3px 8px}
+@media(orientation:landscape) and (max-width:1024px) and (max-height:560px){.insti-panel{padding:5px;margin-top:6px}.insti-box{padding:4px}.insti-box small{font-size:.69rem}.insti-box b{font-size:.83rem}.insti-status,.insti-note{font-size:.7rem}.insti-retry{min-height:30px}}
 </style></head>
 <body><main><nav class="site-nav" aria-label="網站頁面"><a href="./">日 K 研究室</a><a href="./simulation.html" aria-current="page">模擬交易</a><a href="./daily.html">每日台股彙整</a><a href="./private.html">追蹤股</a></nav><header><div class="eyebrow">TAIWAN STOCK LAB <span class="tag">證交所・櫃買中心盤後資料</span></div><h1>模擬交易</h1><p>輸入股票代號與結束日期，查看每日價格、均線與成交量。用虛擬資金練習買賣，不會送單給券商。</p></header>
 <section aria-label="查詢條件"><form id="query" novalidate>
@@ -45,7 +54,10 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 <section id="sim-workspace" aria-labelledby="symbol"><div class="topline"><div><h2 id="symbol"></h2><p id="period" class="sub" role="status"></p></div><div class="toggles" aria-label="均線"><button type="button" id="ma5" style="--ma:#ffd27f" aria-pressed="true">5 日線</button><button type="button" id="ma10" style="--ma:#76dcff" aria-pressed="true">10 日線</button><button type="button" id="ma20" style="--ma:#bca6ff" aria-pressed="true">20 日線</button><button type="button" id="ma60" style="--ma:#ff9e75" aria-pressed="false">60 日線</button><button type="button" id="ma120" style="--ma:#8ddeaa" aria-pressed="false">120 日線</button><button type="button" id="ma240" style="--ma:#f4a6dc" aria-pressed="false">240 日線</button></div></div>
 <div class="trade-deck" aria-label="回放與買賣">
 <div class="trade-actions"><button id="next-window" type="button" aria-describedby="next-range" title="揭開下一個交易日的日 K">NEXT</button><label class="trade-lots">張數<input id="paper-lots" name="lots" form="paper-order" type="number" min="0" max="1000000" step="1" value="0" inputmode="numeric" aria-describedby="buy-estimate sell-availability"></label><button id="paper-buy" type="submit" form="paper-order" name="side" value="buy" disabled>買</button><button id="paper-sell" type="submit" form="paper-order" name="side" value="sell" aria-describedby="sell-availability" disabled>賣</button><button id="paper-reset" type="button" title="只重置目前股票的模擬交易" disabled>買賣歸零</button></div>
-<p id="trade-quote" class="sub">請先載入股票日 K。</p>
+<p id="trade-quote" class="sub">請先載入股票日 K。</p><aside id="insti-panel" class="insti-panel" aria-label="所選交易日的法人買賣">
+<div class="insti-head"><strong>當日法人買賣超</strong><span id="insti-date">—</span><button id="insti-retry" class="insti-retry" type="button" hidden>重查</button></div>
+<div class="insti-grid"><div class="insti-box"><span>外資及陸資</span><b id="insti-foreign-net">—</b><small id="insti-foreign-gross">—</small></div><div class="insti-box"><span>投信</span><b id="insti-trust-net">—</b><small id="insti-trust-gross">—</small></div></div>
+<p class="insti-status" id="insti-status" role="status" aria-live="polite">請先載入股票日 K。</p><p class="insti-note">單位：千股（1,000 股約 1 張；零股精確至 0.001）。盤後才公布，當日收盤前無法得知。<a id="insti-source" target="_blank" rel="noopener noreferrer" href="https://www.twse.com.tw/zh/trading/foreign/t86.html">官方報表</a></p></aside>
 <p class="sub buy-preview">預估買進金額：<output id="buy-estimate" for="paper-lots" form="paper-order" aria-live="polite">—</output><span>（不含手續費）</span></p>
 <div class="trade-summary" aria-label="買賣帳戶摘要">
 <div class="metric"><span>可賣庫存</span><b id="trade-inventory">—</b></div>
@@ -76,7 +88,7 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 <div class="paper-table-wrap" id="paper-history" hidden><table class="paper-table"><thead><tr><th scope="col">日期</th><th scope="col">方向</th><th scope="col">每股價格</th><th scope="col">張數</th><th scope="col">剩餘現金</th><th scope="col">持股（張）</th><th scope="col">累計已實現損益</th><th scope="col">已實現報酬率</th></tr></thead><tbody id="paper-rows"></tbody></table></div>
 <p class="hint">紀錄只存於目前瀏覽器，不會同步或上傳。</p>
 </section>
-<footer>資料來源：<a href="https://www.twse.com.tw/zh/trading/historical/stock-day.html">臺灣證券交易所</a> · <a href="https://www.tpex.org.tw/zh-tw/mainboard/trading/info/stock-pricing.html">櫃買中心上櫃個股日成交資訊</a> · <a href="https://data.gov.tw/dataset/11549">盤後個股日成交資訊</a> · <a href="https://data.gov.tw/license">政府資料開放授權條款第 1 版</a><br>盤後資料，非即時報價。股價未做除權息或分割還原；圖表為整理後的資料。興櫃：<a href="https://developer.fugle.tw/docs/data/http-api/historical/candles/" target="_blank" rel="noopener noreferrer">富果個人歷史日 K</a>（末筆成交，非官方成交均價）。<br><span id="site-version">版本：2026.12.30.1755</span></footer></main>
+<footer>資料來源：<a href="https://www.twse.com.tw/zh/trading/historical/stock-day.html">臺灣證券交易所</a> · <a href="https://www.tpex.org.tw/zh-tw/mainboard/trading/info/stock-pricing.html">櫃買中心上櫃個股日成交資訊</a> · <a href="https://data.gov.tw/dataset/11549">盤後個股日成交資訊</a> · <a href="https://data.gov.tw/license">政府資料開放授權條款第 1 版</a><br>盤後資料，非即時報價。法人資料：<a href="https://www.twse.com.tw/zh/trading/foreign/t86.html">證交所 T86</a>・<a href="https://data.gov.tw/dataset/11856">櫃買中心三大法人買賣明細</a>（千股；外資不含外資自營商）。股價未做除權息或分割還原；圖表為整理後的資料。興櫃：<a href="https://developer.fugle.tw/docs/data/http-api/historical/candles/" target="_blank" rel="noopener noreferrer">富果個人歷史日 K</a>（末筆成交，非官方成交均價）。<br><span id="site-version">版本：2026.12.31.1815</span></footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), iso=t=>new Date(t).toISOString().slice(0,10);
@@ -607,10 +619,131 @@ function saveBook(code,v){
 function paperTip(msg){
   $('paper-status').textContent=msg+(paperSaved?'':'（目前瀏覽器未保存；重新整理會遺失本次變更。）');
 }
+
+// Institutional data is attached to the selected, revealed daily bar only.
+const INSTI_TWSE='https://www.twse.com.tw/rwd/zh/fund/T86';
+const INSTI_OTC_REPORT='https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/detail/day.html';
+const instiCache=new Map(),instiPending=new Map();
+let instiSeed=null,instiCurrent='',instiSerial=0,instiTimer=null;
+const instiLots=new Intl.NumberFormat('zh-TW',{maximumFractionDigits:3});
+function instiInt(value){
+  const s=String(value).replaceAll(',','').trim();
+  if(!/^-?\d+$/.test(s))throw Error('invalid share count');
+  const n=Number(s);if(!Number.isSafeInteger(n))throw Error('invalid share count');return n;
+}
+function instiValid(row){return Array.isArray(row)&&row.length===4&&row.every(n=>Number.isSafeInteger(n)&&n>=0);}
+function parseTwseInsti(p,day){
+  if(p?.stat!=='OK'||p.date!==day.replaceAll('-','')||!Array.isArray(p.fields)||!Array.isArray(p.data)||!p.data.length)throw Error('no exact-day TWSE report');
+  const fields=p.fields.map(x=>String(x).replace(/\s/g,''));
+  const code=fields.findIndex(s=>s==='證券代號');
+  const group=(r,kind)=>{
+    const b=fields.findIndex(s=>r.test(s)&&s.includes('買進股數')),s=fields.findIndex(s=>r.test(s)&&s.includes('賣出股數')),n=fields.findIndex(s=>r.test(s)&&s.includes('買賣超股數'));
+    if(b<0||s<0||n<0)throw Error(kind+' fields unavailable');return [b,s,n];
+  };
+  const foreign=group(/^(?:外陸資|外資及陸資).*\(不含外資自營商\)$|^(?:外陸資|外資及陸資).*(?:不含自營商)/,'foreign');
+  const trust=group(/^投信/,'trust');
+  if(code<0)throw Error('missing code field');
+  const rows=Object.create(null);
+  for(const r of p.data){
+    const symbol=String(r[code]??'').trim();
+    if(!validCode(symbol))continue;
+    try{
+      const [fb,fs,fn]=foreign.map(i=>instiInt(r[i])),[tb,ts,tn]=trust.map(i=>instiInt(r[i]));
+      const row=[fb,fs,tb,ts];
+      if(!instiValid(row)||fb-fs!==fn||tb-ts!==tn||Object.hasOwn(rows,symbol))throw Error('invalid row');
+      rows[symbol]=row;
+    }catch{continue;}
+  }
+  if(!Object.keys(rows).length)throw Error('empty institutional data');return rows;
+}
+function parseOtcInsti(p,day){
+  if(p?.schema!==1||p.source!=='TPEx'||p.date!==day||p.unit!=='shares'||!p.rows||Array.isArray(p.rows)||typeof p.rows!=='object'||!Object.keys(p.rows).length)throw Error('no exact-day TPEx archive');
+  return p.rows;
+}
+async function fetchInsti(market,day){
+  const key=market+'/'+day;
+  if(instiCache.has(key))return instiCache.get(key);
+  if(instiPending.has(key))return instiPending.get(key);
+  const task=(async()=>{
+    let rows;
+    if(market==='tse'){
+      const q=new URLSearchParams({date:day.replaceAll('-',''),selectType:'ALLBUT0999',response:'json'});
+      rows=parseTwseInsti(await getJson(INSTI_TWSE+'?'+q),day);
+    }else{
+      const relative='insti/otc/'+day+'.json';
+      for(const base of [OTC_RAW,'./']){
+        try{rows=parseOtcInsti(await getJson(base+relative),day);break;}catch{}
+      }
+      if(!rows){
+        if(!instiSeed){
+          try{
+            const seed=await getJson(OTC_RAW+'insti/otc-seed.json');
+            if(seed?.schema!==1||seed.source!=='TPEx'||!seed.days)throw Error('seed schema');instiSeed=seed.days;
+          }catch{}
+        }
+        if(instiSeed&&Object.hasOwn(instiSeed,day))rows=parseOtcInsti(instiSeed[day],day);
+      }
+      if(!rows)throw Error('TPEx archive missing this date');
+    }
+    instiCache.set(key,rows);
+    if(instiCache.size>90)instiCache.delete(instiCache.keys().next().value);
+    return rows;
+  })();
+  instiPending.set(key,task);
+  try{return await task;}finally{instiPending.delete(key);}
+}
+function instiClear(){
+  for(const which of ['foreign','trust']){
+    const el=$('insti-'+which+'-net');el.textContent='—';delete el.dataset.sign;el.removeAttribute('title');
+    $('insti-'+which+'-gross').textContent='—';
+  }
+}
+function instiShow(which,buy,sell){
+  const net=buy-sell,el=$('insti-'+which+'-net');
+  el.textContent=(net>0?'+' : net<0?'−':'')+instiLots.format(Math.abs(net)/1000)+' 千股';
+  el.dataset.sign=net>0?'positive':net<0?'negative':'zero';
+  el.title='淨買賣超 '+integer.format(net)+' 股';
+  $('insti-'+which+'-gross').textContent='買 '+instiLots.format(buy/1000)+'｜賣 '+instiLots.format(sell/1000);
+}
+function syncInstitution(code,bar,sameTicker,force=false){
+  const market=activeSpec?.esb?'esb':activeSpec?.otc?'otc':'tse';
+  const day=bar?.d;
+  const wanted=code&&sameTicker&&validCode(code)&&validDate(day)?[market,code,day].join('/'):'';
+  if(!force&&wanted===instiCurrent)return;
+  instiCurrent=wanted;const serial=++instiSerial;clearTimeout(instiTimer);instiClear();
+  $('insti-retry').hidden=true;
+  $('insti-date').textContent=wanted?day.replaceAll('-','/'):'—';
+  $('insti-source').href=market==='otc'?INSTI_OTC_REPORT:'https://www.twse.com.tw/zh/trading/foreign/t86.html';
+  if(!wanted){$('insti-status').textContent='請先載入股票日 K。';return;}
+  if(market==='esb'){$('insti-status').textContent='興櫃不在本功能的上市櫃官方法人日報範圍；不以 0 代替。';return;}
+  const status=$('insti-status');
+  status.textContent='正在查詢 '+day.replaceAll('-','/')+' 盤後資料…';
+  if(force){instiCache.delete(market+'/'+day);if(market==='otc')instiSeed=null;}
+  const finish=async()=>{
+    try{
+      const rows=await fetchInsti(market,day);
+      if(serial!==instiSerial||wanted!==instiCurrent)return;
+      const row=Object.hasOwn(rows,code)?rows[code]:null;
+      if(!instiValid(row)){
+        status.textContent='當日報表未列示 '+code+' 的法人資料，未視為 0。';return;
+      }
+      instiShow('foreign',row[0],row[1]);instiShow('trust',row[2],row[3]);
+      status.textContent=(market==='otc'?'櫃買中心（官方盤後資料）':'證交所 T86（官方盤後資料）')+'；外資不含外資自營商。'+(day===iso(Date.now()+28800000)?' 今日報表可能於晚間更新。':'');
+    }catch(err){
+      if(serial!==instiSerial||wanted!==instiCurrent)return;
+      status.textContent=market==='otc'?'此交易日櫃買法人資料尚未同步或查詢失敗；可稍後重查官方報表。':'此交易日官方法人資料尚未公布或查詢失敗，請稍後重查。';
+      $('insti-retry').hidden=false;
+    }
+  };
+  instiTimer=setTimeout(finish,force?0:180);
+}
+$('insti-retry').addEventListener('click',()=>syncInstitution(chartCode,view[active],chartCode===codeValue($('ticker').value),true));
+
 function syncPaper(){
   const code=chartCode&&validCode(chartCode)?chartCode:null;
   const bar=code?view[active]:null;
   const sameTicker=code&&code===codeValue($('ticker').value);
+  syncInstitution(code,bar,sameTicker);
   const book=code?getBook(code):null;
   if(paperCode!==code){
     paperCode=code;

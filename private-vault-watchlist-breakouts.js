@@ -9,7 +9,7 @@ let vaultEpoch=0, epsVaultKey=null;
 function closeVault(){
   vaultEpoch++;
   epsVaultKey=null;
-  resetExcel();excelPanel.hidden=true;
+  resetExcel();excelPanel.hidden=true;const update=byId('eps-update');if(update)update.open=false;
   pane.replaceChildren();pane.hidden=true;login.hidden=false;lock.hidden=true;unlock.disabled=false;field.value='';info.textContent='';
 }
 function showArchive(raw){
@@ -253,12 +253,12 @@ for(const [node,event] of [[epsSector,'change'],[epsSearch,'input']])node.addEve
 epsPrev.addEventListener('click',()=>{epsPage--;renderEps();});epsNext.addEventListener('click',()=>{epsPage++;renderEps();});
 
 const EPS_FILE='eps-data.enc.json', epsAAD=new TextEncoder().encode('miranda-eps-v1');
-const epsExport=byId('eps-export'),epsDownload=byId('eps-download'),
+const epsExport=byId('eps-export'),epsDownload=byId('eps-download'),epsCopy=byId('eps-copy'),epsCopyManual=byId('eps-copy-manual'),
   epsTransfer=byId('eps-transfer-status'),epsRepoStatus=byId('eps-repository-status');
-let epsDownloadURL='';
+let epsDownloadURL='',epsEncryptedText='';
 function clearEpsDownload(){
   if(epsDownloadURL){URL.revokeObjectURL(epsDownloadURL);epsDownloadURL='';}
-  epsDownload.removeAttribute('href');epsDownload.hidden=true;epsExport.disabled=false;epsTransfer.textContent='';
+  epsDownload.removeAttribute('href');epsDownload.hidden=true;epsEncryptedText='';if(epsCopy)epsCopy.hidden=true;if(epsCopyManual){epsCopyManual.value='';epsCopyManual.hidden=true;}epsExport.disabled=false;epsTransfer.textContent='';
 }
 function bytes64(bytes){
   let str='';
@@ -288,10 +288,23 @@ epsExport.addEventListener('click',async()=>{
     if(!current())return;
     const box=JSON.stringify({version:1,iv:bytes64(iv),ciphertext:bytes64(new Uint8Array(ciphertext))});
     epsDownloadURL=URL.createObjectURL(new Blob([box],{type:'application/json'}));
-    epsDownload.href=epsDownloadURL;epsDownload.hidden=false;
-    epsTransfer.textContent=(snapshot.limited?'加密檔只包含已讀取的前 2,000 列、60 欄。':'已產生只含 EPS 的加密檔。')+' 請下載後放到 GitHub repo 根目錄，檔名不要改。';
+    epsDownload.href=epsDownloadURL;epsDownload.hidden=false;epsEncryptedText=box;if(epsCopy)epsCopy.hidden=false;
+    epsTransfer.textContent=(snapshot.limited?'加密檔只包含已讀取的前 2,000 列、60 欄。':'已產生只含 EPS 的加密檔。')+' 請下載 eps-data.enc.json 傳給 Dot，或按「複製加密資料」貼到對話。檔案尚未部署。';
   }catch{if(current())epsTransfer.textContent='無法產生加密檔。請重新選擇 Excel 後再試。';}
   finally{if(current())epsExport.disabled=false;}
+});
+epsCopy?.addEventListener('click',async()=>{
+  if(!epsEncryptedText||excelPanel.hidden)return;
+  const snapshot=epsEncryptedText,ticket=vaultEpoch;
+  const current=()=>ticket===vaultEpoch&&snapshot===epsEncryptedText&&!excelPanel.hidden;
+  try{
+    await navigator.clipboard.writeText(snapshot);
+    if(current())epsTransfer.textContent='加密資料已複製。請回到與 Dot 的對話貼上傳送（不含解鎖碼）。';
+  }catch{
+    if(!current())return;
+    if(epsCopyManual){epsCopyManual.value=snapshot;epsCopyManual.hidden=false;epsCopyManual.focus();epsCopyManual.select();}
+    epsTransfer.textContent='瀏覽器不允許直接複製。請手動複製下方加密文字，或下載加密檔傳給 Dot。';
+  }
 });
 async function loadRepoEps(ticket){
   const key=epsVaultKey, request=requestNumber;

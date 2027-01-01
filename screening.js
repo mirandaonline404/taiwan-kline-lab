@@ -1,10 +1,15 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const login=$('vault-login'),keyInput=$('vault-key'),openBtn=$('vault-open'),msg=$('vault-msg'),panel=$('screen-panel'),lockBtn=$('vault-lock');
-let report=null,epoch=0;
+let report=null,epoch=0,chartFrame=null;
+window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||!chartFrame||e.source!==chartFrame.contentWindow||e.data?.type!=='miranda-screen-chart-height')return;
+ const h=Number(e.data.height);
+ if(Number.isFinite(h))chartFrame.style.height=Math.max(200,Math.min(950,Math.ceil(h)))+'px';
+});
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 function decode(s){if(typeof s!=='string'||!(/^[A-Za-z0-9_-]+$/).test(s))throw Error('invalid');return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0))}
-function lock(){epoch++;report=null;panel.replaceChildren();panel.hidden=true;lockBtn.hidden=true;login.hidden=false;keyInput.value='';openBtn.disabled=false;msg.textContent='已鎖定。';}
+function lock(){epoch++;report=null;chartFrame=null;panel.replaceChildren();panel.hidden=true;lockBtn.hidden=true;login.hidden=false;keyInput.value='';openBtn.disabled=false;msg.textContent='已鎖定。';}
 lockBtn.addEventListener('click',lock);
 window.addEventListener('pagehide',lock);
 $('vault-form').addEventListener('submit',async e=>{
@@ -32,7 +37,7 @@ const fields=[
  ['開盤','開盤'],['最高','最高'],['最低','最低'],['紅K實體%','紅K實體%'],['實體占振幅%','實體占振幅%'],['MA5','5日線'],['MA10','10日線'],['MA20','20日線'],['MA60','60日線'],['12/29最高','前2日最高'],['12/30最高','前1日最高'],['高於前2日收盤%','高於前2日收盤%'],['前5個交易日日均量倍率','前5日均量倍數'],['收盤站上已知均線條數','站上均線條數'],['已確認穿越條數','穿越條數']
 ];
 function render(){
- const data=report;if(!data)return;panel.replaceChildren();
+ const data=report;if(!data)return;chartFrame=null;panel.replaceChildren();
  const others=data.rows.filter(r=>r['類別']!=='比對基準');
  panel.append(el('h2',data.date+' 長紅 K・價量雙突破'));
  panel.append(el('p','比較交易日：'+data.compareDates.join('、')+'｜'+data.source,'muted'));
@@ -51,7 +56,23 @@ function render(){
  controls.append(searchLabel,filterLabel,mLabel,more,cLabel);panel.append(controls);
  const count=el('p',undefined,'muted');count.id='screen-count';count.setAttribute('role','status');panel.append(count);
  const wrap=el('div',undefined,'table-wrap');wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','價量突破個股清單，可左右及上下捲動');panel.append(wrap);
- panel.append(el('p','新代為比較基準，符合其他條件時置頂；點選欄名排序。紅色上漲、綠色下跌。','note'));
+ const preview=el('section');preview.id='stock-preview';preview.hidden=true;preview.setAttribute('aria-labelledby','preview-title');
+ const ph=el('div',undefined,'preview-header'),pt=el('h3','近 3 個月日 K');pt.id='preview-title';
+ const pa=el('div',undefined,'preview-actions'),back=el('button','回到清單'),closeChart=el('button','關閉圖表');back.type=closeChart.type='button';pa.append(back,closeChart);ph.append(pt,pa);
+ const outlet=el('div');preview.append(ph,outlet);panel.append(preview);
+ panel.append(el('p','點股票代號可在下方查看近 3 個月日 K。新代為比較基準，符合其他條件時置頂；點選欄名排序。紅色上漲、綠色下跌。','note'));
+ let selectedCode=null;
+ function syncSelected(){wrap.querySelectorAll('.stock-link').forEach(btn=>{const chosen=btn.dataset.code===selectedCode;btn.setAttribute('aria-pressed',String(chosen));btn.closest('tr').classList.toggle('selected',chosen);});}
+ function showChart(row){
+  if(report!==data)return;selectedCode=row['代號'];syncSelected();
+  pt.textContent=row['代號']+' '+row['名稱']+'｜近 3 個月日 K';
+  const url=new URL('./',location.href);
+  url.searchParams.set('embed','1');url.hash=new URLSearchParams({code:row['代號'],market:row['市場'],end:data.date}).toString();
+  const frame=el('iframe');frame.id='stock-chart-frame';frame.title=row['代號']+' '+row['名稱']+' 三個月日 K 線圖';frame.referrerPolicy='no-referrer';frame.src=url.href;
+  chartFrame=frame;outlet.replaceChildren(frame);preview.hidden=false;preview.scrollIntoView({block:'start',behavior:'smooth'});
+ }
+ back.addEventListener('click',()=>wrap.scrollIntoView({block:'start',behavior:'smooth'}));
+ closeChart.addEventListener('click',()=>{chartFrame=null;selectedCode=null;outlet.replaceChildren();preview.hidden=true;syncSelected();wrap.scrollIntoView({block:'start',behavior:'smooth'});});
  let expanded=false,sort='已確認穿越條數',desc=true;
  function rowComparator(a,b){
   if(a['類別']==='比對基準'&&b['類別']!=='比對基準')return -1;if(b['類別']==='比對基準'&&a['類別']!=='比對基準')return 1;
@@ -67,7 +88,7 @@ function render(){
   visible.forEach(([f,label])=>{const th=el('th');th.scope='col';if(sort===f)th.setAttribute('aria-sort',desc?'descending':'ascending');const btn=el('button',label+(sort===f?(desc?' ▾':' ▴'):''));btn.type='button';btn.addEventListener('click',()=>{desc=sort===f?!desc:true;sort=f;refresh()});th.append(btn);tr.append(th)});head.append(tr);table.append(head);const tbody=el('tbody');
   if(!list.length){const row=el('tr'),td=el('td','沒有符合的股票','empty');td.colSpan=visible.length;row.append(td);tbody.append(row);}
   for(const r of list){const row=el('tr');if(r['類別']==='比對基準')row.className='benchmark';
-   for(const [f] of visible){const td=el('td');const v=r[f];if(f==='代號'){td.append(el('span',r['代號'],'code'),el('span',r['名稱']));if(r['類別']==='比對基準')td.append(el('small','比較基準'));}
+   for(const [f] of visible){const td=el('td');const v=r[f];if(f==='代號'){const btn=el('button',r['代號'],'stock-link');btn.type='button';btn.dataset.code=r['代號'];btn.setAttribute('aria-label','查看 '+r['代號']+' '+r['名稱']+' 近三個月日 K');btn.setAttribute('aria-pressed',String(r['代號']===selectedCode));btn.addEventListener('click',()=>showChart(r));td.append(btn,el('span',r['名稱']));if(r['類別']==='比對基準')td.append(el('small','比較基準'));}
     else if(f==='漲跌幅%'){td.textContent=plus(v);td.className=number(v)>0?'up delta':number(v)<0?'down delta':'flat'}
     else if(f==='穿越均線(日)'){td.append(el('span',String(v).replaceAll('/','／'),'badge'))}
     else if(f==='市場'){td.textContent=v}
@@ -77,7 +98,7 @@ function render(){
     else td.textContent=fmt(v,f.includes('量(張)')||f.includes('精確張數')?3:2);
     row.append(td);
    }tbody.append(row)
-  }table.append(tbody);wrap.append(table);
+  }table.append(tbody);wrap.append(table);syncSelected();
  }
  more.addEventListener('click',()=>{expanded=!expanded;more.textContent=expanded?'精簡欄位':'完整欄位';more.setAttribute('aria-pressed',String(expanded));refresh()});
  search.addEventListener('input',refresh);[filter,market,strict].forEach(x=>x.addEventListener('change',refresh));refresh();

@@ -12,6 +12,14 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 @media(max-width:640px){.details{grid-template-columns:repeat(4,minmax(0,1fr))}.metric:last-child{grid-column:1/-1;display:flex;gap:8px;align-items:baseline}#chart{height:300px}.metric{padding-inline:4px}.topline{align-items:flex-start}}
 .site-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.site-nav a{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:6px 12px;color:var(--accent);font-size:.9rem;text-decoration:none}.site-nav a:hover,.site-nav a[aria-current=page]{border-color:var(--accent);background:#143140}.site-nav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .live-settings{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#101929}.live-settings summary{color:var(--accent);font-size:.92rem;font-weight:650;cursor:pointer}.live-settings .key-row{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:8px 0}.live-settings label{flex:1 1 180px}.live-settings a{color:var(--accent)}#live-status{font-size:.85rem}.remember-key{display:flex;align-items:center;gap:9px;margin:8px 0}.remember-key input{width:20px;min-height:20px;margin:0;accent-color:var(--accent)}#live-status[data-warning="true"]{color:#ffda9b;font-weight:700}.live-settings button{white-space:nowrap}#quote-key.mobile-paste-input{-webkit-text-security:disc;user-select:text;-webkit-user-select:text}.live-settings .key-row label{min-width:0}.key-actions{display:flex;flex-wrap:wrap;gap:8px}#quote-paste{color:var(--accent);border-color:var(--accent)}@media(max-width:760px){.live-settings .key-row{display:block}.live-settings .key-row label input{font-size:16px;min-height:44px}.key-actions{margin-top:8px}.key-actions button{flex:1 1 auto}}
+/* Embedded historical preview shares the research chart, not its search UI. */
+html.chart-embed body{background:transparent}html.chart-embed main{max-width:none;padding:0}html.chart-embed main>.site-nav,html.chart-embed main>header,html.chart-embed main>footer{display:none}html.chart-embed section{margin:0;border:0;padding:8px;border-radius:10px}
+html.chart-embed section[aria-label="查詢條件"]{padding:3px 8px 4px;background:transparent}
+html.chart-embed section[aria-label="查詢條件"]>*:not(#feed):not(#msg){display:none!important}
+html.chart-embed .toggles{grid-template-columns:repeat(4,max-content)}
+html.chart-embed #ma120,html.chart-embed #ma240{display:none!important}
+html.chart-embed #chart{height:335px}html.chart-embed #chartHint{font-size:.78rem}
+@media(max-width:550px){html.chart-embed .toggles{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}html.chart-embed #chart{height:300px}html.chart-embed .details{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style></head>
 <body><main><nav class="site-nav" aria-label="網站頁面"><a href="./" aria-current="page">日 K 研究室</a><a href="./simulation.html">模擬交易</a><a href="./daily.html">每日台股彙整</a><a href="./private.html">追蹤股</a><a href="./screening.html">價量突破</a></nav><header><div class="eyebrow">TAIWAN STOCK LAB <span class="tag">證交所・櫃買中心官方日 K</span></div><h1>米蘭達日 K 研究室</h1><p>輸入股票代號、選擇日期，查看每日價格、均線與成交量。</p></header>
 <section aria-label="查詢條件"><form id="query" novalidate>
@@ -32,9 +40,14 @@ label{display:block;font-size:.9rem;color:var(--muted)}input,button{font:inherit
 <div id="plot" hidden><div id="cursor"></div><p class="hint" id="esb-note" hidden>興櫃議價市場：以首筆、最高、最低、末筆成交繪製富果 K 棒；均線依末筆成交價計算，非官方成交均價。成交量為股。</p><div class="details" aria-label="所選日期開高低收與成交量">
 <div class="metric"><span id="open-label">開盤</span><b id="o"></b></div><div class="metric"><span>最高</span><b id="h"></b></div><div class="metric"><span>最低</span><b id="l"></b></div><div class="metric"><span id="close-label">收盤</span><b id="c"></b></div><div class="metric" id="volume-detail"><span id="volume-label">成交股數</span><b id="v"></b></div></div>
 <svg id="chart" tabindex="0" role="group" aria-label="日 K 走勢圖。十字線顯示日期和價位。按左右方向鍵選取交易日。" aria-describedby="chartHint"></svg><p id="chartHint" class="hint">滑鼠移動或手指點按／橫拖，即可用十字線查看日期、價位和 K 棒明細。紅 K：收高於開；綠 K：收低於開。個股圖下方為成交量，單位以圖上標示為準；指數不顯示成交量。均線以最近 N 筆未還原收盤價計算，資料不足時不畫。</p></div></section>
-<footer>資料來源：<a href="https://www.twse.com.tw/zh/trading/historical/stock-day.html">臺灣證券交易所</a> · <a href="https://data.gov.tw/dataset/11549">盤後個股日成交資訊</a> · <a href="https://data.gov.tw/dataset/11755">加權指數歷史資料</a> · <a href="https://data.gov.tw/dataset/11391">櫃買中心指數歷史資料</a> · <a href="https://data.gov.tw/license">政府資料開放授權條款第 1 版</a><br>正式盤後資料、<a href="https://developer.fugle.tw/docs/data/http-api/intraday/quote/" target="_blank" rel="noopener noreferrer">富果個人行情</a>與標示來源的盤中快照（每次查詢更新，非連續串流；盤中成交量口徑與全日資料可能不同）。股價未做除權息或分割還原；圖表為整理後的資料。 · <a href="https://www.tpex.org.tw/zh-tw/mainboard/trading/info/stock-pricing.html">櫃買中心上櫃個股日成交資訊</a><br><span id="site-version" style="display:inline-block;margin-top:10px;color:#b9d5ff;font-size:.9rem;font-weight:650;letter-spacing:.02em">版本：2026.12.31.2322</span></footer></main>
+<footer>資料來源：<a href="https://www.twse.com.tw/zh/trading/historical/stock-day.html">臺灣證券交易所</a> · <a href="https://data.gov.tw/dataset/11549">盤後個股日成交資訊</a> · <a href="https://data.gov.tw/dataset/11755">加權指數歷史資料</a> · <a href="https://data.gov.tw/dataset/11391">櫃買中心指數歷史資料</a> · <a href="https://data.gov.tw/license">政府資料開放授權條款第 1 版</a><br>正式盤後資料、<a href="https://developer.fugle.tw/docs/data/http-api/intraday/quote/" target="_blank" rel="noopener noreferrer">富果個人行情</a>與標示來源的盤中快照（每次查詢更新，非連續串流；盤中成交量口徑與全日資料可能不同）。股價未做除權息或分割還原；圖表為整理後的資料。 · <a href="https://www.tpex.org.tw/zh-tw/mainboard/trading/info/stock-pricing.html">櫃買中心上櫃個股日成交資訊</a><br><span id="site-version" style="display:inline-block;margin-top:10px;color:#b9d5ff;font-size:.9rem;font-weight:650;letter-spacing:.02em">版本：2027.01.01.1105</span></footer></main>
 <script>
-'use strict';
+ 'use strict';
+const EMBED=window.parent!==window&&new URLSearchParams(location.search).get('embed')==='1';
+const embedParams=EMBED?new URLSearchParams(location.hash.slice(1)):null;
+const embedMarket=embedParams?.get('market');
+const WARMUP=EMBED?59:239;
+if(EMBED)document.documentElement.classList.add('chart-embed');
 const $=id=>document.getElementById(id), iso=t=>new Date(t).toISOString().slice(0,10);
 const catalog=new Map([['2330','台積電'],['0050','元大台灣50'],['TAIEX','發行量加權股價指數'],['TPEX','櫃買指數']]);
 const MA=[5,10,20,60,120,240], COLORS={"5":"#9b5a00","10":"#026d98","20":"#6d429d","60":"#a6411b","120":"#08725a","240":"#a1357a"};
@@ -73,7 +86,7 @@ function rememberKey(k,keepOnDevice=false){try{if(k)sessionStorage.setItem(KEY_S
 function setLiveStatus(message,warning=false){$('live-status').textContent=message;$('live-status').dataset.warning=String(warning);}
 function pendingKey(){return normalizeKey($('quote-key').value);}
 function applyEnteredKey(){const key=pendingKey();if(!validKey(key))return false;quoteKey=key;rememberKey(key,$('remember-quote-key').checked);$('quote-key').value='';$('quote-key').placeholder='金鑰已收到，正在驗證…';$('quote-disable').hidden=false;$('live-summary').textContent='盤中即時行情設定（驗證中）';$('quote-enable').textContent='重新驗證';setLiveStatus('已收到金鑰，正在連線富果…');return true;}
-let quoteKey=loadKey();
+let quoteKey=EMBED?'':loadKey();
 const INTRADAY_SNAPSHOT={"2330":{"d":"2026-12-29","asOf":"11:16","source":"Yahoo 股市人工查詢","o":2150,"h":2155,"l":2125,"c":2145},"TPEX":{"d":"2026-12-30","asOf":"10:54","source":"HiStock 人工查詢","o":300.8,"h":300.9,"l":296.8,"c":298.7},"TAIEX":{"d":"2026-12-30","asOf":"11:06","source":"HiStock 人工查詢","o":38718.55,"h":38791.93,"l":38373.31,"c":38702.06}};
 const FUGLE_QUOTE='https://api.fugle.tw/marketdata/v1.0/stock/intraday/quote/';
 const FUGLE_HIST='https://api.fugle.tw/marketdata/v1.0/stock/historical/candles/';
@@ -251,7 +264,8 @@ function dataset(source){
   rows.forEach((r,i)=>MA.forEach(n=>{r['m'+n]=i+1<n?null:(prefix[i+1]-prefix[i+1-n])/n;}));
   return rows;
 }
-const chart=$('chart'), prefs=Object.fromEntries(MA.map(n=>[n,n===5||n===20]));
+const chart=$('chart'), prefs=Object.fromEntries(MA.map(n=>[n,EMBED?n<=60:(n===5||n===20)]));
+if(EMBED)MA.forEach(n=>$('ma'+n).setAttribute('aria-pressed',String(prefs[n])));
 let view=[],active=0,dims,hoverY=null;
 const fmt=new Intl.NumberFormat('zh-TW',{maximumFractionDigits:2,minimumFractionDigits:2}), integer=new Intl.NumberFormat('zh-TW');
 function sel(i,pointerY=null){
@@ -456,7 +470,7 @@ async function query(range=selectedRange,forceToday=false){
   if(spec.serial!==epoch)return;
   const asked=new Set();
   try{
-    const otc=await readOtc(code,today);
+    const otc=EMBED&&embedMarket==='上市'?null:await readOtc(code,today);
     if(spec.serial!==epoch)return;
     if(otc){
       $('yahoo-quote').href=yahooQuote(code,true);
@@ -493,16 +507,16 @@ async function query(range=selectedRange,forceToday=false){
       const first=(archive.get(code)||[])[0]?.d;
       const seed=seedCoverage.get(code);
       const crossesSeed=seed&&m>=seed[0]&&m<=seed[1];
-      if(before>=239&&first&&m>=first.slice(0,7)&&crossesSeed)break;
+      if(before>=WARMUP&&first&&m>=first.slice(0,7)&&crossesSeed)break;
       if(!asked.has(m)){
         const batch=await fetchMonth(code,m,today,spec.serial);
         if(spec.serial!==epoch||batch===null)return;
         noRows=batch.length?0:noRows+1;asked.add(m);
       }
       if(noRows>=3)break;
-      if((archive.get(code)||[]).filter(r=>r.d<bounds.a&&r.d.slice(0,7)>=m).length>=239)break;
+      if((archive.get(code)||[]).filter(r=>r.d<bounds.a&&r.d.slice(0,7)>=m).length>=WARMUP)break;
     }
-    spec.done=true;paint(spec,(archive.get(code)||[]).filter(r=>r.d<bounds.a).length<239?'日 K 已載入；歷史不足的均線不顯示。':'已載入'+provider+'盤後行情');
+    spec.done=true;paint(spec,(archive.get(code)||[]).filter(r=>r.d<bounds.a).length<WARMUP?'日 K 已載入；歷史不足的均線不顯示。':'已載入'+provider+'盤後行情');
   }catch{
     if(spec.serial!==epoch)return;
     spec.done=true;$('empty').textContent='暫時無法取得'+provider+'資料，請稍後重試。';
@@ -583,6 +597,14 @@ for(const key of ['start','end']){
 }
 document.querySelectorAll('[data-months]').forEach(el=>el.addEventListener('click',()=>query(Number(el.dataset.months))));
 async function loadArchive(){
+  if(EMBED){
+    const code=codeValue(embedParams.get('code')||''),end=embedParams.get('end')||'';
+    if(!validCode(code)||isMarketIndex(code)||!validDate(end)||end>calendarToday()||end<EARLIEST){
+      $('feed').textContent='無法顯示此股票或日期。';return;
+    }
+    $('ticker').value=code;$('start').value=monthsBefore(end,3);$('end').value=end;
+    return query(null);
+  }
   // If the bundled snapshot is unavailable, continue with the official endpoint.
   try{
     const data=await getJson('./quotes.json');
@@ -609,5 +631,11 @@ chart.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&e.isPrimary
 chart.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||(e.isPrimary&&e.buttons===1))pick(e);});
 chart.addEventListener('click',pick);
 chart.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();sel(e.key==='Home'?0:e.key==='End'?view.length-1:active+(e.key==='ArrowLeft'?-1:1));}});
-new ResizeObserver(draw).observe(chart);loadArchive();
+new ResizeObserver(draw).observe(chart);
+if(EMBED){
+  let lastHeight=0;
+  const resize=()=>{const height=Math.ceil(document.querySelector('main').getBoundingClientRect().height)+4;if(height!==lastHeight){lastHeight=height;window.parent.postMessage({type:'miranda-screen-chart-height',height},location.origin);}};
+  new ResizeObserver(resize).observe(document.querySelector('main'));window.addEventListener('load',resize);resize();
+}
+loadArchive();
 </script></body></html>
